@@ -372,15 +372,15 @@
             <button class="logout-btn" onclick="logout()">Logout</button>
         </div>
         <div class="nav-buttons">
-    <button class="nav-btn" onclick="window.location.href='dashboard.html'">📊 Dashboard</button>
-    <button class="nav-btn" onclick="window.location.href='stores.html'">🏪 Stores</button>
-    <button class="nav-btn" onclick="window.location.href='drugs.html'">💊 Drugs</button>
-    <button class="nav-btn" onclick="window.location.href='transfer.html'">📦 Transfer</button>
-    <button class="nav-btn" onclick="window.location.href='dispensing.html'">💊 Dispensing</button>
-    <button class="nav-btn" onclick="window.location.href='stock.html'">📊 Stock</button>
-    <button class="nav-btn" onclick="window.location.href='transaction.html'">📋 Bean Card</button>
-    <button class="nav-btn" onclick="window.location.href='reports.html'">📄 Reports</button>
-</div>
+            <button class="nav-btn" onclick="window.location.href='dashboard.html'">📊 Dashboard</button>
+            <button class="nav-btn active">🏪 Stores</button>
+            <button class="nav-btn" onclick="window.location.href='drugs.html'">💊 Drugs</button>
+            <button class="nav-btn" onclick="window.location.href='transfer.html'">📦 Transfer</button>
+            <button class="nav-btn" onclick="window.location.href='dispensing.html'">💊 Dispensing</button>
+            <button class="nav-btn" onclick="window.location.href='stock.html'">📊 Stock</button>
+            <button class="nav-btn" onclick="window.location.href='transaction.html'">📋 Bean Card</button>
+            <button class="nav-btn" onclick="window.location.href='reports.html'">📄 Reports</button>
+        </div>
     </nav>
 
     <div class="container">
@@ -415,7 +415,7 @@
         </div>
 
         <div class="action-bar">
-            <button class="btn-primary" onclick="window.location.href='stock.html'">📥 Add Stock to Store</button>
+            <button class="btn-primary" onclick="openAddStoreModal()">+ Add New Store</button>
             <div class="search-box">
                 <input type="text" id="searchInput" placeholder="Search stores..." onkeyup="loadStores()">
                 <select id="levelFilter" onchange="loadStores()">
@@ -432,6 +432,58 @@
         </div>
     </div>
 
+    <!-- Add/Edit Store Modal -->
+    <div id="storeModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Add New Store</h3>
+            <input type="hidden" id="storeId">
+            <div class="form-group">
+                <label>Store Code *</label>
+                <input type="text" id="storeCode" placeholder="e.g., REG-001, MAIN-001, DISP-001">
+            </div>
+            <div class="form-group">
+                <label>Store Name *</label>
+                <input type="text" id="storeName" placeholder="e.g., Regional Store - Accra">
+            </div>
+            <div class="form-group">
+                <label>Store Level *</label>
+                <select id="storeLevel">
+                    <option value="0">🏪 Supplier (Regional/District Store) - Level 0</option>
+                    <option value="1">🏢 Main Store (Central Warehouse) - Level 1</option>
+                    <option value="2">💊 Dispensary (Local Clinic) - Level 2</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Region</label>
+                <input type="text" id="storeRegion" placeholder="e.g., Greater Accra, Ashanti">
+            </div>
+            <div class="form-group">
+                <label>District</label>
+                <input type="text" id="storeDistrict" placeholder="e.g., Accra Central, Kumasi">
+            </div>
+            <div class="form-group">
+                <label>Location/Address</label>
+                <textarea id="storeLocation" rows="2" placeholder="Full address..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Contact Person</label>
+                <input type="text" id="storeContactPerson" placeholder="Store manager name">
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" id="storePhone" placeholder="+233 XX XXX XXXX">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="storeEmail" placeholder="store@example.com">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-primary" onclick="saveStore()">Save Store</button>
+                <button class="btn-secondary" onclick="closeModal('storeModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
     <!-- View Stock Modal -->
     <div id="stockModal" class="modal">
         <div class="modal-content">
@@ -439,7 +491,7 @@
             <div id="stockDetails"></div>
             <div class="modal-buttons">
                 <button class="btn-secondary" onclick="closeModal('stockModal')">Close</button>
-                <button class="btn-primary" onclick="window.location.href='stock.html'">📥 Add More Stock</button>
+                <button class="btn-primary" onclick="window.location.href='stock.html'">📥 Add Stock</button>
             </div>
         </div>
     </div>
@@ -561,8 +613,118 @@
             }).join('');
         }
 
+        function openAddStoreModal() {
+            document.getElementById('modalTitle').innerText = 'Add New Store';
+            document.getElementById('storeId').value = '';
+            document.getElementById('storeCode').value = '';
+            document.getElementById('storeName').value = '';
+            document.getElementById('storeLevel').value = '0';
+            document.getElementById('storeRegion').value = '';
+            document.getElementById('storeDistrict').value = '';
+            document.getElementById('storeLocation').value = '';
+            document.getElementById('storeContactPerson').value = '';
+            document.getElementById('storePhone').value = '';
+            document.getElementById('storeEmail').value = '';
+            document.getElementById('storeModal').style.display = 'flex';
+        }
+
+        async function editStore(id) {
+            const store = stores.find(s => s.id === id);
+            if (!store) return;
+            
+            document.getElementById('modalTitle').innerText = 'Edit Store';
+            document.getElementById('storeId').value = store.id;
+            document.getElementById('storeCode').value = store.store_code;
+            document.getElementById('storeName').value = store.store_name;
+            document.getElementById('storeLevel').value = store.level;
+            document.getElementById('storeRegion').value = store.region || '';
+            document.getElementById('storeDistrict').value = store.district || '';
+            document.getElementById('storeLocation').value = store.location || '';
+            document.getElementById('storeContactPerson').value = store.contact_person || '';
+            document.getElementById('storePhone').value = store.phone || '';
+            document.getElementById('storeEmail').value = store.email || '';
+            document.getElementById('storeModal').style.display = 'flex';
+        }
+
+        async function saveStore() {
+            const id = document.getElementById('storeId').value;
+            const storeData = {
+                store_code: document.getElementById('storeCode').value,
+                store_name: document.getElementById('storeName').value,
+                level: parseInt(document.getElementById('storeLevel').value),
+                region: document.getElementById('storeRegion').value,
+                district: document.getElementById('storeDistrict').value,
+                location: document.getElementById('storeLocation').value,
+                contact_person: document.getElementById('storeContactPerson').value,
+                phone: document.getElementById('storePhone').value,
+                email: document.getElementById('storeEmail').value
+            };
+            
+            if (!storeData.store_code || !storeData.store_name) {
+                showToast('Store code and name are required', 'error');
+                return;
+            }
+            
+            try {
+                let response;
+                if (id) {
+                    response = await fetch(API_URL + `/api/stores/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(storeData)
+                    });
+                } else {
+                    response = await fetch(API_URL + '/api/stores', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(storeData)
+                    });
+                }
+                
+                if (response.ok) {
+                    closeModal('storeModal');
+                    await loadStores();
+                    showToast(id ? 'Store updated!' : 'Store added!', 'success');
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Error saving store', 'error');
+                }
+            } catch (error) {
+                showToast('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteStore(id) {
+            const store = stores.find(s => s.id === id);
+            if (!store) return;
+            
+            if (confirm(`Delete "${store.store_name}"? This will also delete all stock records for this store.`)) {
+                try {
+                    const response = await fetch(API_URL + `/api/stores/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (response.ok) {
+                        await loadStores();
+                        showToast('Store deleted!', 'success');
+                    } else {
+                        const error = await response.json();
+                        showToast(error.error || 'Error deleting store', 'error');
+                    }
+                } catch (error) {
+                    showToast('Error: ' + error.message, 'error');
+                }
+            }
+        }
+
         function goToAddStock(storeId) {
-            // Store the store ID in localStorage and redirect to stock page
             localStorage.setItem('selectedStoreId', storeId);
             window.location.href = 'stock.html';
         }
@@ -589,9 +751,9 @@
                                 const drug = drugs.find(d => d.id === item.drug_id);
                                 return `
                                     <tr>
-                                        <td><strong>${drug?.name || 'Unknown'}</strong></span>
-                                        <td>${item.batch_number || '-'}</span>
-                                        <td>${item.expiry_date ? new Date(item.expiry_date).toLocaleDateString() : '-'}</span>
+                                        <td><strong>${drug?.name || 'Unknown'}</strong></tr>
+                                        <td>${item.batch_number || '-'}</td>
+                                        <td>${item.expiry_date ? new Date(item.expiry_date).toLocaleDateString() : '-'}</td>
                                         <td><strong style="color:#2ecc71;">${item.quantity}</strong> ${drug?.unit || 'units'}</span>
                                     </tr>
                                 `;
@@ -604,48 +766,6 @@
                 `;
             }
             document.getElementById('stockModal').style.display = 'flex';
-        }
-
-        async function editStore(id) {
-            const store = stores.find(s => s.id === id);
-            if (!store) return;
-            
-            // Simple edit prompt for demo
-            const newName = prompt('Edit Store Name:', store.store_name);
-            if (newName && newName !== store.store_name) {
-                try {
-                    await fetch(API_URL + `/api/stores/${id}`, {
-                        method: 'PUT',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Authorization': `Bearer ${token}`
-                        },
-                        body: JSON.stringify({ ...store, store_name: newName })
-                    });
-                    showToast('Store updated!', 'success');
-                    loadStores();
-                } catch (error) {
-                    showToast('Error updating store', 'error');
-                }
-            }
-        }
-
-        async function deleteStore(id) {
-            const store = stores.find(s => s.id === id);
-            if (!store) return;
-            
-            if (confirm(`Delete "${store.store_name}"? This will also delete all stock records for this store.`)) {
-                try {
-                    await fetch(API_URL + `/api/stores/${id}`, {
-                        method: 'DELETE',
-                        headers: { 'Authorization': `Bearer ${token}` }
-                    });
-                    showToast('Store deleted!', 'success');
-                    loadStores();
-                } catch (error) {
-                    showToast('Error deleting store', 'error');
-                }
-            }
         }
 
         function closeModal(modalId) {
@@ -677,11 +797,9 @@
             });
         }
 
-        // Auto-refresh stock data every 10 seconds
+        // Initialize
         loadStores();
-        setInterval(() => {
-            loadStores();
-        }, 10000);
+        setInterval(loadStores, 10000);
     </script>
 </body>
 </html>
