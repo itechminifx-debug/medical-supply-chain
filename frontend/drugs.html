@@ -406,6 +406,19 @@
                 </select>
             </div>
             <div class="form-group">
+                <label>Initial Quantity *</label>
+                <input type="number" id="drugInitialQuantity" value="0" min="0" placeholder="Enter initial stock quantity">
+                <small style="color:#64748b;">How many units are available at this store?</small>
+            </div>
+            <div class="form-group">
+                <label>Batch Number (Optional)</label>
+                <input type="text" id="drugBatchNumber" placeholder="e.g., BATCH-001">
+            </div>
+            <div class="form-group">
+                <label>Expiry Date (Optional)</label>
+                <input type="date" id="drugExpiryDate">
+            </div>
+            <div class="form-group">
                 <label>Minimum Stock Alert</label>
                 <input type="number" id="drugMinStock" value="10" placeholder="Alert when stock below">
                 <small style="color:#64748b;">You'll be notified when stock falls below this number</small>
@@ -506,7 +519,6 @@
             
             // Filter by store (if storeFilter is not 'all')
             if (storeFilter !== 'all') {
-                // Get stock records for this store and filter drugs that have stock
                 const storeStock = stockData.filter(s => s.store_id == storeFilter);
                 const drugIdsWithStock = new Set(storeStock.map(s => s.drug_id));
                 filtered = filtered.filter(d => drugIdsWithStock.has(d.id));
@@ -573,6 +585,9 @@
             document.getElementById('drugDosageForm').value = 'Tablet';
             document.getElementById('drugStrength').value = '';
             document.getElementById('drugUnit').value = 'Tablet';
+            document.getElementById('drugInitialQuantity').value = '0';
+            document.getElementById('drugBatchNumber').value = '';
+            document.getElementById('drugExpiryDate').value = '';
             document.getElementById('drugMinStock').value = '10';
             document.getElementById('drugModal').style.display = 'flex';
         }
@@ -590,6 +605,9 @@
             document.getElementById('drugDosageForm').value = drug.dosage_form || 'Tablet';
             document.getElementById('drugStrength').value = drug.strength || '';
             document.getElementById('drugUnit').value = drug.unit || 'Tablet';
+            document.getElementById('drugInitialQuantity').value = '0';
+            document.getElementById('drugBatchNumber').value = '';
+            document.getElementById('drugExpiryDate').value = '';
             document.getElementById('drugMinStock').value = drug.min_stock || 10;
             document.getElementById('drugModal').style.display = 'flex';
         }
@@ -597,6 +615,10 @@
         async function saveDrug() {
             const id = document.getElementById('drugId').value;
             const storeId = document.getElementById('drugStoreId').value;
+            const initialQuantity = parseInt(document.getElementById('drugInitialQuantity').value) || 0;
+            const batchNumber = document.getElementById('drugBatchNumber').value;
+            const expiryDate = document.getElementById('drugExpiryDate').value;
+            
             const drugData = {
                 drug_code: document.getElementById('drugCode').value,
                 name: document.getElementById('drugName').value,
@@ -612,11 +634,16 @@
                 return;
             }
             
+            if (!storeId) {
+                showToast('Please select a store', 'error');
+                return;
+            }
+            
             try {
-                let response;
+                let drugResult;
                 if (id) {
                     // Update existing drug
-                    response = await fetch(API_URL + `/api/drugs/${id}`, {
+                    const response = await fetch(API_URL + `/api/drugs/${id}`, {
                         method: 'PUT',
                         headers: {
                             'Content-Type': 'application/json',
@@ -624,9 +651,10 @@
                         },
                         body: JSON.stringify(drugData)
                     });
+                    drugResult = await response.json();
                 } else {
                     // Add new drug
-                    response = await fetch(API_URL + '/api/drugs', {
+                    const response = await fetch(API_URL + '/api/drugs', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -634,12 +662,15 @@
                         },
                         body: JSON.stringify(drugData)
                     });
+                    drugResult = await response.json();
+                }
+                
+                if (drugResult.success || drugResult.drug) {
+                    const newDrugId = drugResult.drug?.id || id;
                     
-                    const result = await response.json();
-                    
-                    // If store is selected, also add initial stock record
-                    if (result.success && storeId) {
-                        await fetch(API_URL + '/api/stock', {
+                    // If initial quantity > 0, add stock record
+                    if (initialQuantity > 0 && newDrugId && storeId) {
+                        const stockResponse = await fetch(API_URL + '/api/stock', {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
@@ -647,23 +678,26 @@
                             },
                             body: JSON.stringify({
                                 store_id: parseInt(storeId),
-                                drug_id: result.drug.id,
-                                batch_number: `BATCH-${Date.now()}`,
-                                quantity: 0
+                                drug_id: parseInt(newDrugId),
+                                batch_number: batchNumber || `BATCH-${Date.now()}`,
+                                expiry_date: expiryDate || null,
+                                quantity: initialQuantity
                             })
                         });
+                        
+                        if (!stockResponse.ok) {
+                            console.warn('Stock record creation failed');
+                        }
                     }
-                }
-                
-                if (response.ok || (response.status === 200 && !id)) {
+                    
                     closeModal('drugModal');
                     await loadInitialData();
-                    showToast(id ? 'Drug updated!' : 'Drug added!', 'success');
+                    showToast(id ? 'Drug updated!' : `Drug added with ${initialQuantity} units!`, 'success');
                 } else {
-                    const error = await response.json();
-                    showToast(error.error || 'Error saving drug', 'error');
+                    showToast(drugResult.error || 'Error saving drug', 'error');
                 }
             } catch (error) {
+                console.error('Error saving drug:', error);
                 showToast('Error: ' + error.message, 'error');
             }
         }
@@ -711,7 +745,7 @@
                                 const store = stores.find(s => s.id === item.store_id);
                                 return `
                                     <tr>
-                                        <td>${store ? store.store_name : 'Unknown Store'} ({getStoreIcon(store?.level)})</span>
+                                        <td>${store ? store.store_name : 'Unknown Store'} (${getStoreIcon(store?.level)})</span>
                                         <td>${item.batch_number || '-'}</span>
                                         <td>${item.expiry_date ? new Date(item.expiry_date).toLocaleDateString() : '-'}</span>
                                         <td><strong style="color:#2ecc71;">${item.quantity}</strong> ${drug.unit || 'units'}</span>
