@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drugs | Medical Supply Chain</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #0f0f1a;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background: #1a1a2e;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #2ecc71;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #2ecc71;
+            color: #0f0f1a;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .store-badge {
+            background: rgba(46, 204, 113, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn-primary {
+            background: #2ecc71;
+            color: #0f0f1a;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #2ecc71;
+            color: #2ecc71;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            padding: 12px 15px;
+            background: #1a1a2e;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 8px;
+            color: white;
+            width: 250px;
+        }
+
+        .search-box select {
+            padding: 12px 15px;
+            background: #1a1a2e;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .drugs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 20px;
+        }
+
+        .drug-card {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            transition: all 0.3s;
+        }
+
+        .drug-card:hover {
+            border-color: #2ecc71;
+            transform: translateY(-3px);
+        }
+
+        .drug-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .drug-code {
+            background: rgba(46, 204, 113, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-family: monospace;
+        }
+
+        .drug-store {
+            background: rgba(245, 158, 11, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+        }
+
+        .drug-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2ecc71;
+            margin-bottom: 10px;
+        }
+
+        .drug-details {
+            margin: 15px 0;
+            font-size: 13px;
+            color: #a0a0c0;
+        }
+
+        .drug-details div {
+            margin: 5px 0;
+        }
+
+        .stock-info {
+            margin: 15px 0;
+            padding: 10px;
+            background: #0f0f1a;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stock-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .edit-btn, .delete-btn, .stock-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .edit-btn { background: #f59e0b; color: #0f0f1a; }
+        .delete-btn { background: #ef4444; color: white; }
+        .stock-btn { background: #3b82f6; color: white; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 550px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #2ecc71;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #a0a0c0;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: #0f0f1a;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #2ecc71;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #a0a0c0;
+            grid-column: 1/-1;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; text-align: center; }
+            .action-bar { flex-direction: column; align-items: stretch; }
+            .search-box { flex-direction: column; }
+            .search-box input { width: 100%; }
+            .drugs-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Medical <span>Supply Chain</span></div>
+        <div class="user-info">
+            <span class="store-badge" id="userRole">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="window.location.href='dashboard.html'">📊 Dashboard</button>
+            <button class="nav-btn" onclick="window.location.href='stores.html'">🏪 Stores</button>
+            <button class="nav-btn active">💊 Drugs</button>
+            <button class="nav-btn" onclick="window.location.href='transfer.html'">📦 Transfer</button>
+            <button class="nav-btn" onclick="window.location.href='dispensing.html'">💊 Dispensing</button>
+            <button class="nav-btn" onclick="window.location.href='stock.html'">📊 Stock</button>
+            <button class="nav-btn" onclick="window.location.href='transaction.html'">📋 Bean Card</button>
+            <button class="nav-btn" onclick="window.location.href='reports.html'">📄 Reports</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="action-bar">
+            <button class="btn-primary" onclick="openAddDrugModal()">+ Add New Drug</button>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search by name or code..." onkeyup="loadDrugs()">
+                <select id="storeFilter" onchange="loadDrugs()">
+                    <option value="all">All Stores</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="drugs-grid" id="drugsGrid">
+            <div class="empty-state">Loading drugs...</div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Drug Modal -->
+    <div id="drugModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Add New Drug</h3>
+            <input type="hidden" id="drugId">
+            
+            <div class="form-group">
+                <label>Select Store *</label>
+                <select id="drugStoreId">
+                    <option value="">-- Select Store --</option>
+                </select>
+                <small style="color:#64748b;">Which store will stock this drug?</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Drug Code *</label>
+                <input type="text" id="drugCode" placeholder="e.g., ART-001, PAR-001">
+                <small style="color:#64748b;">Unique identifier for the drug</small>
+            </div>
+            <div class="form-group">
+                <label>Drug Name *</label>
+                <input type="text" id="drugName" placeholder="e.g., Artemether/Lumefantrine">
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="drugCategory">
+                    <option value="Antimalarial">🦟 Antimalarial</option>
+                    <option value="Antibiotic">💊 Antibiotic</option>
+                    <option value="Pain Relief">🩹 Pain Relief</option>
+                    <option value="Vitamin">🍊 Vitamin</option>
+                    <option value="Rehydration">💧 Rehydration</option>
+                    <option value="Other">📌 Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Dosage Form</label>
+                <select id="drugDosageForm">
+                    <option value="Tablet">Tablet</option>
+                    <option value="Capsule">Capsule</option>
+                    <option value="Syrup">Syrup</option>
+                    <option value="Injection">Injection</option>
+                    <option value="Cream">Cream</option>
+                    <option value="Sachet">Sachet</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Strength</label>
+                <input type="text" id="drugStrength" placeholder="e.g., 500mg, 20/120mg">
+            </div>
+            <div class="form-group">
+                <label>Unit of Measure</label>
+                <select id="drugUnit">
+                    <option value="Tablet">Tablet(s)</option>
+                    <option value="Capsule">Capsule(s)</option>
+                    <option value="ml">ml</option>
+                    <option value="Bottle">Bottle(s)</option>
+                    <option value="Sachet">Sachet(s)</option>
+                    <option value="Vial">Vial(s)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Minimum Stock Alert</label>
+                <input type="number" id="drugMinStock" value="10" placeholder="Alert when stock below">
+                <small style="color:#64748b;">You'll be notified when stock falls below this number</small>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-primary" onclick="saveDrug()">Save Drug</button>
+                <button class="btn-secondary" onclick="closeModal('drugModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stock Details Modal -->
+    <div id="stockModal" class="modal">
+        <div class="modal-content">
+            <h3>Stock Details</h3>
+            <div id="stockDetails"></div>
+            <div class="modal-buttons">
+                <button class="btn-secondary" onclick="closeModal('stockModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API_URL = '';
+        let token = localStorage.getItem('token');
+        let stores = [];
+        let drugs = [];
+        let stockData = [];
+        
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+        
+        try {
+            const user = JSON.parse(localStorage.getItem('user'));
+            document.getElementById('userRole').innerText = user?.role || 'Admin';
+        } catch(e) {}
+
+        async function apiCall(endpoint, options = {}) {
+            const response = await fetch(API_URL + endpoint, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                    ...options.headers
+                }
+            });
+            return response.json();
+        }
+
+        async function loadInitialData() {
+            try {
+                stores = await apiCall('/api/stores');
+                drugs = await apiCall('/api/drugs');
+                stockData = await apiCall('/api/stock');
+                
+                // Populate store filter dropdown
+                const storeFilter = document.getElementById('storeFilter');
+                storeFilter.innerHTML = '<option value="all">All Stores</option>' + 
+                    stores.map(s => `<option value="${s.id}">${getStoreIcon(s.level)} ${s.store_name}</option>`).join('');
+                
+                // Populate store dropdown in modal
+                const drugStoreSelect = document.getElementById('drugStoreId');
+                drugStoreSelect.innerHTML = '<option value="">-- Select Store --</option>' + 
+                    stores.map(s => `<option value="${s.id}">${getStoreIcon(s.level)} ${s.store_name} (${getLevelName(s.level)})</option>`).join('');
+                
+                await loadDrugs();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                document.getElementById('drugsGrid').innerHTML = '<div class="empty-state">Error loading data</div>';
+            }
+        }
+
+        function getStoreIcon(level) {
+            const icons = { 0: '🏪', 1: '🏢', 2: '💊' };
+            return icons[level] || '🏪';
+        }
+
+        function getLevelName(level) {
+            const names = { 0: 'Supplier', 1: 'Main Store', 2: 'Dispensary' };
+            return names[level] || 'Store';
+        }
+
+        async function loadDrugs() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const storeFilter = document.getElementById('storeFilter').value;
+            
+            let filtered = [...drugs];
+            
+            if (search) {
+                filtered = filtered.filter(d => 
+                    d.name.toLowerCase().includes(search) || 
+                    d.drug_code.toLowerCase().includes(search)
+                );
+            }
+            
+            // Filter by store (if storeFilter is not 'all')
+            if (storeFilter !== 'all') {
+                // Get stock records for this store and filter drugs that have stock
+                const storeStock = stockData.filter(s => s.store_id == storeFilter);
+                const drugIdsWithStock = new Set(storeStock.map(s => s.drug_id));
+                filtered = filtered.filter(d => drugIdsWithStock.has(d.id));
+            }
+            
+            renderDrugs(filtered);
+        }
+
+        function renderDrugs(drugsList) {
+            const grid = document.getElementById('drugsGrid');
+            const selectedStoreId = document.getElementById('storeFilter').value;
+            
+            if (!drugsList || drugsList.length === 0) {
+                grid.innerHTML = '<div class="empty-state">💊 No drugs found. Click "+ Add New Drug" to get started.</div>';
+                return;
+            }
+            
+            grid.innerHTML = drugsList.map(drug => {
+                // Get stock for this drug (filter by selected store if applicable)
+                let drugStock = stockData.filter(s => s.drug_id === drug.id);
+                if (selectedStoreId !== 'all') {
+                    drugStock = drugStock.filter(s => s.store_id == selectedStoreId);
+                }
+                const totalStock = drugStock.reduce((sum, s) => sum + (s.quantity || 0), 0);
+                const storeNames = drugStock.map(s => {
+                    const store = stores.find(st => st.id === s.store_id);
+                    return store ? store.store_name : 'Unknown';
+                }).join(', ');
+                
+                return `
+                    <div class="drug-card">
+                        <div class="drug-header">
+                            <span class="drug-code">${drug.drug_code}</span>
+                            ${storeNames ? `<span class="drug-store">📦 ${storeNames.substring(0, 30)}${storeNames.length > 30 ? '...' : ''}</span>` : ''}
+                        </div>
+                        <div class="drug-name">${escapeHtml(drug.name)}</div>
+                        <div class="drug-details">
+                            <div>📂 Category: ${drug.category || 'Uncategorized'}</div>
+                            <div>💊 ${drug.dosage_form || 'N/A'} | ${drug.strength || 'N/A'}</div>
+                            <div>📦 Unit: ${drug.unit || 'Each'}</div>
+                            <div>⚠️ Min Stock Alert: ${drug.min_stock || 10} units</div>
+                        </div>
+                        <div class="stock-info">
+                            <div class="stock-value">${totalStock} ${drug.unit || 'units'}</div>
+                            <div style="font-size: 11px; color: #64748b;">Total Stock Available</div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="stock-btn" onclick="viewStockDetails(${drug.id})">📊 View Stock</button>
+                            <button class="edit-btn" onclick="editDrug(${drug.id})">✏️ Edit</button>
+                            <button class="delete-btn" onclick="deleteDrug(${drug.id})">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openAddDrugModal() {
+            document.getElementById('modalTitle').innerText = 'Add New Drug';
+            document.getElementById('drugId').value = '';
+            document.getElementById('drugStoreId').value = '';
+            document.getElementById('drugCode').value = '';
+            document.getElementById('drugName').value = '';
+            document.getElementById('drugCategory').value = 'Antimalarial';
+            document.getElementById('drugDosageForm').value = 'Tablet';
+            document.getElementById('drugStrength').value = '';
+            document.getElementById('drugUnit').value = 'Tablet';
+            document.getElementById('drugMinStock').value = '10';
+            document.getElementById('drugModal').style.display = 'flex';
+        }
+
+        async function editDrug(id) {
+            const drug = drugs.find(d => d.id === id);
+            if (!drug) return;
+            
+            document.getElementById('modalTitle').innerText = 'Edit Drug';
+            document.getElementById('drugId').value = drug.id;
+            document.getElementById('drugStoreId').value = '';
+            document.getElementById('drugCode').value = drug.drug_code;
+            document.getElementById('drugName').value = drug.name;
+            document.getElementById('drugCategory').value = drug.category || 'Antimalarial';
+            document.getElementById('drugDosageForm').value = drug.dosage_form || 'Tablet';
+            document.getElementById('drugStrength').value = drug.strength || '';
+            document.getElementById('drugUnit').value = drug.unit || 'Tablet';
+            document.getElementById('drugMinStock').value = drug.min_stock || 10;
+            document.getElementById('drugModal').style.display = 'flex';
+        }
+
+        async function saveDrug() {
+            const id = document.getElementById('drugId').value;
+            const storeId = document.getElementById('drugStoreId').value;
+            const drugData = {
+                drug_code: document.getElementById('drugCode').value,
+                name: document.getElementById('drugName').value,
+                category: document.getElementById('drugCategory').value,
+                dosage_form: document.getElementById('drugDosageForm').value,
+                strength: document.getElementById('drugStrength').value,
+                unit: document.getElementById('drugUnit').value,
+                min_stock: parseInt(document.getElementById('drugMinStock').value)
+            };
+            
+            if (!drugData.drug_code || !drugData.name) {
+                showToast('Drug code and name are required', 'error');
+                return;
+            }
+            
+            try {
+                let response;
+                if (id) {
+                    // Update existing drug
+                    response = await fetch(API_URL + `/api/drugs/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(drugData)
+                    });
+                } else {
+                    // Add new drug
+                    response = await fetch(API_URL + '/api/drugs', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(drugData)
+                    });
+                    
+                    const result = await response.json();
+                    
+                    // If store is selected, also add initial stock record
+                    if (result.success && storeId) {
+                        await fetch(API_URL + '/api/stock', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                store_id: parseInt(storeId),
+                                drug_id: result.drug.id,
+                                batch_number: `BATCH-${Date.now()}`,
+                                quantity: 0
+                            })
+                        });
+                    }
+                }
+                
+                if (response.ok || (response.status === 200 && !id)) {
+                    closeModal('drugModal');
+                    await loadInitialData();
+                    showToast(id ? 'Drug updated!' : 'Drug added!', 'success');
+                } else {
+                    const error = await response.json();
+                    showToast(error.error || 'Error saving drug', 'error');
+                }
+            } catch (error) {
+                showToast('Error: ' + error.message, 'error');
+            }
+        }
+
+        async function deleteDrug(id) {
+            const drug = drugs.find(d => d.id === id);
+            if (!drug) return;
+            
+            if (confirm(`Delete "${drug.name}"? This will also delete all stock records for this drug.`)) {
+                try {
+                    const response = await fetch(API_URL + `/api/drugs/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    
+                    if (response.ok) {
+                        await loadInitialData();
+                        showToast('Drug deleted!', 'success');
+                    } else {
+                        const error = await response.json();
+                        showToast(error.error || 'Error deleting drug', 'error');
+                    }
+                } catch (error) {
+                    showToast('Error: ' + error.message, 'error');
+                }
+            }
+        }
+
+        async function viewStockDetails(drugId) {
+            const drug = drugs.find(d => d.id === drugId);
+            if (!drug) return;
+            
+            const drugStock = stockData.filter(s => s.drug_id === drugId);
+            
+            if (drugStock.length === 0) {
+                document.getElementById('stockDetails').innerHTML = '<p style="text-align:center; padding:20px;">No stock records found for this drug</p>';
+            } else {
+                document.getElementById('stockDetails').innerHTML = `
+                    <table style="width:100%; font-size:13px;">
+                        <thead>
+                            <tr><th>Store</th><th>Batch</th><th>Expiry</th><th>Quantity</th></tr>
+                        </thead>
+                        <tbody>
+                            ${drugStock.map(item => {
+                                const store = stores.find(s => s.id === item.store_id);
+                                return `
+                                    <tr>
+                                        <td>${store ? store.store_name : 'Unknown Store'} ({getStoreIcon(store?.level)})</span>
+                                        <td>${item.batch_number || '-'}</span>
+                                        <td>${item.expiry_date ? new Date(item.expiry_date).toLocaleDateString() : '-'}</span>
+                                        <td><strong style="color:#2ecc71;">${item.quantity}</strong> ${drug.unit || 'units'}</span>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+            document.getElementById('stockModal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.backgroundColor = type === 'error' ? '#ef4444' : '#2ecc71';
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // Initialize
+        loadInitialData();
+    </script>
+</body>
+</html>

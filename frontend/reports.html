@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | Medical Supply Chain</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #0f0f1a;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background: #1a1a2e;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #2ecc71;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #2ecc71;
+            color: #0f0f1a;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .store-badge {
+            background: rgba(46, 204, 113, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Report Tabs */
+        .report-tabs {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            background: #1a1a2e;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background: #2ecc71;
+            border-color: #2ecc71;
+            color: #0f0f1a;
+        }
+
+        /* Report Section */
+        .report-section {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #2ecc71;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: #2ecc71;
+            color: #0f0f1a;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-secondary {
+            background: #3b82f6;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+            color: #0f0f1a;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Filter Bar */
+        .filter-bar {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #0f0f1a;
+            border-radius: 12px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .filter-group label {
+            font-size: 11px;
+            color: #a0a0c0;
+        }
+
+        .filter-group input, .filter-group select {
+            padding: 8px 12px;
+            background: #1a1a2e;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 6px;
+            color: white;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            background: rgba(46, 204, 113, 0.1);
+            color: #2ecc71;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .status-good { color: #2ecc71; }
+        .status-low { color: #ef4444; }
+        .status-medium { color: #f59e0b; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #0f0f1a;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #a0a0c0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #2ecc71;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            display: none;
+            z-index: 1000;
+        }
+
+        @media print {
+            .navbar, .report-tabs, .action-buttons, .filter-bar, .logout-btn, .toast {
+                display: none !important;
+            }
+            .report-section {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            body {
+                background: white;
+                color: black;
+            }
+            .report-section {
+                background: white;
+                color: black;
+            }
+            th {
+                background: #e0e0e0;
+                color: black;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; text-align: center; }
+            .report-tabs { justify-content: center; }
+            .filter-bar { flex-direction: column; }
+            .action-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Medical <span>Supply Chain</span></div>
+        <div class="user-info">
+            <span class="store-badge" id="userRole">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        <div class="nav-buttons">
+            <button class="nav-btn" onclick="window.location.href='dashboard.html'">📊 Dashboard</button>
+            <button class="nav-btn" onclick="window.location.href='stores.html'">🏪 Stores</button>
+            <button class="nav-btn" onclick="window.location.href='drugs.html'">💊 Drugs</button>
+            <button class="nav-btn" onclick="window.location.href='transfer.html'">📦 Transfer</button>
+            <button class="nav-btn" onclick="window.location.href='dispensing.html'">💊 Dispensing</button>
+            <button class="nav-btn" onclick="window.location.href='stock.html'">📊 Stock</button>
+            <button class="nav-btn" onclick="window.location.href='transaction.html'">📋 Bean Card</button>
+            <button class="nav-btn active">📄 Reports</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Report Tabs -->
+        <div class="report-tabs">
+            <button class="tab-btn active" onclick="showReport('stock')">📊 Stock Report</button>
+            <button class="tab-btn" onclick="showReport('movement')">🔄 Stock Movement</button>
+            <button class="tab-btn" onclick="showReport('expiry')">⚠️ Expiry Alert</button>
+            <button class="tab-btn" onclick="showReport('summary')">📈 Summary</button>
+        </div>
+
+        <!-- Stock Report -->
+        <div id="stockReport" class="report-section">
+            <div class="section-header">
+                <h3 class="section-title">📊 Stock Report</h3>
+                <div class="action-buttons">
+                    <button class="btn-primary" onclick="printReport('stock')">🖨️ Print</button>
+                    <button class="btn-secondary" onclick="exportToCSV('stock')">📥 Export CSV</button>
+                </div>
+            </div>
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>Store</label>
+                    <select id="stockStoreFilter">
+                        <option value="all">All Stores</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Category</label>
+                    <select id="stockCategoryFilter">
+                        <option value="all">All Categories</option>
+                        <option value="Antimalarial">🦟 Antimalarial</option>
+                        <option value="Antibiotic">💊 Antibiotic</option>
+                        <option value="Pain Relief">🩹 Pain Relief</option>
+                        <option value="Vitamin">🍊 Vitamin</option>
+                    </select>
+                </div>
+                <button class="btn-warning" onclick="loadStockReport()">🔍 Generate</button>
+            </div>
+            <div class="stats-grid" id="stockStats"></div>
+            <div class="table-container">
+                <table id="stockTable">
+                    <thead>
+                        <tr><th>Store</th><th>Drug Code</th><th>Drug Name</th><th>Batch</th><th>Expiry</th><th>Quantity</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="stockTableBody">
+                        <tr><td colspan="7" style="text-align:center; padding:40px;">Select filters and click Generate</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Stock Movement Report -->
+        <div id="movementReport" class="report-section" style="display:none;">
+            <div class="section-header">
+                <h3 class="section-title">🔄 Stock Movement Report</h3>
+                <div class="action-buttons">
+                    <button class="btn-primary" onclick="printReport('movement')">🖨️ Print</button>
+                    <button class="btn-secondary" onclick="exportToCSV('movement')">📥 Export CSV</button>
+                </div>
+            </div>
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>Date From</label>
+                    <input type="date" id="movementFromDate">
+                </div>
+                <div class="filter-group">
+                    <label>Date To</label>
+                    <input type="date" id="movementToDate">
+                </div>
+                <div class="filter-group">
+                    <label>Movement Type</label>
+                    <select id="movementTypeFilter">
+                        <option value="all">All</option>
+                        <option value="RECEIVE">📥 Receive</option>
+                        <option value="SEND">📤 Send</option>
+                        <option value="DISPENSE">💊 Dispense</option>
+                    </select>
+                </div>
+                <button class="btn-warning" onclick="loadMovementReport()">🔍 Generate</button>
+            </div>
+            <div class="stats-grid" id="movementStats"></div>
+            <div class="table-container">
+                <table id="movementTable">
+                    <thead>
+                        <tr><th>Date</th><th>Transaction #</th><th>Type</th><th>From</th><th>To</th><th>Drug</th><th>Quantity</th></tr>
+                    </thead>
+                    <tbody id="movementTableBody">
+                        <tr><td colspan="7" style="text-align:center; padding:40px;">Select filters and click Generate</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Expiry Alert Report -->
+        <div id="expiryReport" class="report-section" style="display:none;">
+            <div class="section-header">
+                <h3 class="section-title">⚠️ Expiry Alert Report</h3>
+                <div class="action-buttons">
+                    <button class="btn-primary" onclick="printReport('expiry')">🖨️ Print</button>
+                    <button class="btn-secondary" onclick="exportToCSV('expiry')">📥 Export CSV</button>
+                </div>
+            </div>
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label>Days Threshold</label>
+                    <select id="expiryDays">
+                        <option value="30">30 days</option>
+                        <option value="60">60 days</option>
+                        <option value="90">90 days</option>
+                        <option value="180">180 days</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Store</label>
+                    <select id="expiryStoreFilter">
+                        <option value="all">All Stores</option>
+                    </select>
+                </div>
+                <button class="btn-warning" onclick="loadExpiryReport()">🔍 Generate</button>
+            </div>
+            <div class="table-container">
+                <table id="expiryTable">
+                    <thead>
+                        <tr><th>Store</th><th>Drug Name</th><th>Batch</th><th>Expiry Date</th><th>Days Left</th><th>Quantity</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="expiryTableBody">
+                        <tr><td colspan="7" style="text-align:center; padding:40px;">Select filters and click Generate</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Summary Report -->
+        <div id="summaryReport" class="report-section" style="display:none;">
+            <div class="section-header">
+                <h3 class="section-title">📈 System Summary Report</h3>
+                <div class="action-buttons">
+                    <button class="btn-primary" onclick="printReport('summary')">🖨️ Print</button>
+                    <button class="btn-secondary" onclick="exportToCSV('summary')">📥 Export CSV</button>
+                </div>
+            </div>
+            <div class="stats-grid" id="summaryStats"></div>
+            <div class="table-container">
+                <table id="summaryTable">
+                    <thead>
+                        <tr><th>Metric</th><th>Value</th><th>Details</th></tr>
+                    </thead>
+                    <tbody id="summaryTableBody">
+                        <tr><td colspan="3" style="text-align:center; padding:40px;">Loading summary...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API_URL = '';
+        let token = localStorage.getItem('token');
+        let stores = [];
+        let drugs = [];
+        let stockData = [];
+        let transactions = [];
+        let dispensingRecords = [];
+        
+        if (!token) window.location.href = 'index.html';
+        
+        try {
+            const user = JSON.parse(localStorage.getItem('user'));
+            document.getElementById('userRole').innerText = user?.role || 'Admin';
+        } catch(e) {}
+
+        async function apiCall(endpoint) {
+            const response = await fetch(API_URL + endpoint, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            return response.json();
+        }
+
+        async function loadInitialData() {
+            stores = await apiCall('/api/stores');
+            drugs = await apiCall('/api/drugs');
+            stockData = await apiCall('/api/stock');
+            transactions = await apiCall('/api/transactions');
+            dispensingRecords = JSON.parse(localStorage.getItem('sss_dispensing') || '[]');
+            
+            // Populate store filters
+            const storeFilter = document.getElementById('stockStoreFilter');
+            const expiryStoreFilter = document.getElementById('expiryStoreFilter');
+            const storeOptions = '<option value="all">All Stores</option>' + 
+                stores.map(s => `<option value="${s.id}">${getStoreIcon(s.level)} ${s.store_name}</option>`).join('');
+            storeFilter.innerHTML = storeOptions;
+            expiryStoreFilter.innerHTML = storeOptions;
+            
+            // Set default dates
+            const today = new Date().toISOString().split('T')[0];
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            document.getElementById('movementFromDate').value = thirtyDaysAgo.toISOString().split('T')[0];
+            document.getElementById('movementToDate').value = today;
+            
+            // Load default stock report
+            loadStockReport();
+        }
+
+        function getStoreIcon(level) {
+            const icons = { 0: '🏪', 1: '🏢', 2: '💊' };
+            return icons[level] || '🏪';
+        }
+
+        function showReport(reportType) {
+            document.getElementById('stockReport').style.display = reportType === 'stock' ? 'block' : 'none';
+            document.getElementById('movementReport').style.display = reportType === 'movement' ? 'block' : 'none';
+            document.getElementById('expiryReport').style.display = reportType === 'expiry' ? 'block' : 'none';
+            document.getElementById('summaryReport').style.display = reportType === 'summary' ? 'block' : 'none';
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (reportType === 'stock') loadStockReport();
+            else if (reportType === 'movement') loadMovementReport();
+            else if (reportType === 'expiry') loadExpiryReport();
+            else if (reportType === 'summary') loadSummaryReport();
+        }
+
+        async function loadStockReport() {
+            const storeId = document.getElementById('stockStoreFilter').value;
+            const category = document.getElementById('stockCategoryFilter').value;
+            
+            let filtered = [...stockData];
+            
+            if (storeId !== 'all') {
+                filtered = filtered.filter(s => s.store_id == storeId);
+            }
+            
+            if (category !== 'all') {
+                filtered = filtered.filter(s => {
+                    const drug = drugs.find(d => d.id === s.drug_id);
+                    return drug && drug.category === category;
+                });
+            }
+            
+            const totalStock = filtered.reduce((sum, s) => sum + (s.quantity || 0), 0);
+            const uniqueDrugs = new Set(filtered.map(s => s.drug_id)).size;
+            
+            document.getElementById('stockStats').innerHTML = `
+                <div class="stat-card"><div class="stat-number">${totalStock}</div><div class="stat-label">Total Stock Units</div></div>
+                <div class="stat-card"><div class="stat-number">${uniqueDrugs}</div><div class="stat-label">Unique Drugs</div></div>
+                <div class="stat-card"><div class="stat-number">${filtered.length}</div><div class="stat-label">Stock Records</div></div>
+            `;
+            
+            const tbody = document.getElementById('stockTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px;">No stock records found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filtered.map(item => {
+                const store = stores.find(s => s.id === item.store_id);
+                const drug = drugs.find(d => d.id === item.drug_id);
+                const quantity = item.quantity || 0;
+                const minStock = drug?.min_stock || 10;
+                let statusClass = 'status-good', statusText = 'Good';
+                if (quantity < minStock) { statusClass = 'status-low'; statusText = 'Low Stock'; }
+                else if (quantity < minStock * 2) { statusClass = 'status-medium'; statusText = 'Medium'; }
+                
+                return `<tr>
+                    <td>${getStoreIcon(store?.level)} ${store?.store_name || 'Unknown'}</td>
+                    <td>${drug?.drug_code || '-'}</td>
+                    <td><strong>${drug?.name || 'Unknown'}</strong></td>
+                    <td>${item.batch_number || '-'}</td>
+                    <td>${item.expiry_date ? new Date(item.expiry_date).toLocaleDateString() : '-'}</td>
+                    <td class="${statusClass}"><strong>${quantity}</strong> ${drug?.unit || 'units'}</td>
+                    <td class="${statusClass}">${statusText}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function loadMovementReport() {
+            const fromDate = document.getElementById('movementFromDate').value;
+            const toDate = document.getElementById('movementToDate').value;
+            const type = document.getElementById('movementTypeFilter').value;
+            
+            // Combine transactions and dispensing records
+            let allMovements = [];
+            
+            // Add stock transfers
+            for (const t of transactions) {
+                allMovements.push({
+                    date: t.created_at,
+                    ref: t.transaction_number,
+                    type: t.transaction_type,
+                    fromStore: t.from_store_name || '-',
+                    toStore: t.to_store_name || '-',
+                    drug: '-',
+                    quantity: '-'
+                });
+            }
+            
+            // Add dispensing records
+            for (const d of dispensingRecords) {
+                for (const item of d.items) {
+                    allMovements.push({
+                        date: d.dispensingDate,
+                        ref: `DISP-${d.id}`,
+                        type: 'DISPENSE',
+                        fromStore: d.dispensaryName || 'Dispensary',
+                        toStore: d.patientName,
+                        drug: item.drugName,
+                        quantity: item.quantity
+                    });
+                }
+            }
+            
+            // Filter by date
+            if (fromDate) allMovements = allMovements.filter(m => new Date(m.date) >= new Date(fromDate));
+            if (toDate) allMovements = allMovements.filter(m => new Date(m.date) <= new Date(toDate));
+            if (type !== 'all') allMovements = allMovements.filter(m => m.type === type);
+            
+            allMovements.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            const totalMovements = allMovements.length;
+            const received = allMovements.filter(m => m.type === 'RECEIVE').length;
+            const sent = allMovements.filter(m => m.type === 'SEND').length;
+            const dispensed = allMovements.filter(m => m.type === 'DISPENSE').length;
+            
+            document.getElementById('movementStats').innerHTML = `
+                <div class="stat-card"><div class="stat-number">${totalMovements}</div><div class="stat-label">Total Movements</div></div>
+                <div class="stat-card"><div class="stat-number">${received}</div><div class="stat-label">Received</div></div>
+                <div class="stat-card"><div class="stat-number">${sent}</div><div class="stat-label">Sent</div></div>
+                <div class="stat-card"><div class="stat-number">${dispensed}</div><div class="stat-label">Dispensed</div></div>
+            `;
+            
+            const tbody = document.getElementById('movementTableBody');
+            if (allMovements.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px;">No movements found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = allMovements.slice(0, 100).map(m => `<tr>
+                <td>${formatDate(m.date)}</td>
+                <td><strong>${m.ref}</strong></td>
+                <td><span style="background:${m.type === 'RECEIVE' ? '#10b981' : m.type === 'SEND' ? '#3b82f6' : '#8b5cf6'}; padding:2px 8px; border-radius:12px; font-size:11px;">${m.type}</span></td>
+                <td>${m.fromStore}</td>
+                <td>${m.toStore}</td>
+                <td>${m.drug}</td>
+                <td>${m.quantity}</td>
+            </tr>`).join('');
+        }
+
+        async function loadExpiryReport() {
+            const days = parseInt(document.getElementById('expiryDays').value);
+            const storeId = document.getElementById('expiryStoreFilter').value;
+            const today = new Date();
+            const futureDate = new Date();
+            futureDate.setDate(today.getDate() + days);
+            
+            let filtered = stockData.filter(s => {
+                if (!s.expiry_date) return false;
+                const expiry = new Date(s.expiry_date);
+                return expiry <= futureDate && expiry >= today;
+            });
+            
+            if (storeId !== 'all') {
+                filtered = filtered.filter(s => s.store_id == storeId);
+            }
+            
+            const tbody = document.getElementById('expiryTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px;">No drugs nearing expiry</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = filtered.map(item => {
+                const store = stores.find(s => s.id === item.store_id);
+                const drug = drugs.find(d => d.id === item.drug_id);
+                const expiry = new Date(item.expiry_date);
+                const daysLeft = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+                const isCritical = daysLeft < 30;
+                
+                return `<tr>
+                    <td>${getStoreIcon(store?.level)} ${store?.store_name || 'Unknown'}</td>
+                    <td><strong>${drug?.name || 'Unknown'}</strong></td>
+                    <td>${item.batch_number || '-'}</td>
+                    <td>${expiry.toLocaleDateString()}</td>
+                    <td class="${isCritical ? 'status-low' : 'status-medium'}"><strong>${daysLeft} days</strong></td>
+                    <td>${item.quantity} ${drug?.unit || 'units'}</td>
+                    <td class="${isCritical ? 'status-low' : 'status-medium'}">${isCritical ? '⚠️ Critical' : '⚠️ Expiring Soon'}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function loadSummaryReport() {
+            const totalStores = stores.length;
+            const totalDrugs = drugs.length;
+            const totalStock = stockData.reduce((sum, s) => sum + (s.quantity || 0), 0);
+            const lowStockCount = stockData.filter(s => {
+                const drug = drugs.find(d => d.id === s.drug_id);
+                return s.quantity < (drug?.min_stock || 10);
+            }).length;
+            const totalTransactions = transactions.length;
+            const totalDispensed = dispensingRecords.reduce((sum, r) => sum + r.items.reduce((s, i) => s + i.quantity, 0), 0);
+            
+            document.getElementById('summaryStats').innerHTML = `
+                <div class="stat-card"><div class="stat-number">${totalStores}</div><div class="stat-label">Total Stores</div></div>
+                <div class="stat-card"><div class="stat-number">${totalDrugs}</div><div class="stat-label">Total Drugs</div></div>
+                <div class="stat-card"><div class="stat-number">${totalStock}</div><div class="stat-label">Total Stock Units</div></div>
+                <div class="stat-card"><div class="stat-number">${lowStockCount}</div><div class="stat-label">Low Stock Alerts</div></div>
+                <div class="stat-card"><div class="stat-number">${totalTransactions}</div><div class="stat-label">Transactions</div></div>
+                <div class="stat-card"><div class="stat-number">${totalDispensed}</div><div class="stat-label">Units Dispensed</div></div>
+            `;
+            
+            // Stock by store level
+            const level0Stock = stockData.filter(s => { const st = stores.find(st => st.id === s.store_id); return st && st.level === 0; }).reduce((sum, s) => sum + (s.quantity || 0), 0);
+            const level1Stock = stockData.filter(s => { const st = stores.find(st => st.id === s.store_id); return st && st.level === 1; }).reduce((sum, s) => sum + (s.quantity || 0), 0);
+            const level2Stock = stockData.filter(s => { const st = stores.find(st => st.id === s.store_id); return st && st.level === 2; }).reduce((sum, s) => sum + (s.quantity || 0), 0);
+            
+            document.getElementById('summaryTableBody').innerHTML = `
+                <tr><td>🏪 Supplier Stock</td><td class="status-good"><strong>${level0Stock}</strong> units</td><td>Regional & District Stores</td></tr>
+                <tr><td>🏢 Main Store Stock</td><td class="status-good"><strong>${level1Stock}</strong> units</td><td>Central Warehouse</td></tr>
+                <tr><td>💊 Dispensary Stock</td><td class="status-good"><strong>${level2Stock}</strong> units</td><td>Local Clinics</td></tr>
+                <tr><td>📦 Total Stock Value</td><td class="status-good"><strong>${totalStock}</strong> units</td><td>Across all stores</td></tr>
+                <tr><td>⚠️ Low Stock Items</td><td class="status-low"><strong>${lowStockCount}</strong></td><td>Items below minimum threshold</td></tr>
+            `;
+        }
+
+        function printReport(reportType) {
+            const reportElement = document.getElementById(`${reportType}Report`);
+            const printWindow = window.open('', '_blank');
+            const title = reportType.charAt(0).toUpperCase() + reportType.slice(1) + ' Report';
+            const currentDate = new Date().toLocaleString();
+            
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>${title} - Medical Supply Chain</title>
+                    <style>
+                        body { font-family: monospace; padding: 20px; }
+                        h1 { color: #2ecc71; text-align: center; }
+                        .date { text-align: center; color: #666; margin-bottom: 20px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th { background: #e0e0e0; padding: 10px; text-align: left; border: 1px solid #ccc; }
+                        td { padding: 8px; border: 1px solid #ccc; }
+                        .footer { margin-top: 30px; text-align: center; font-size: 10px; color: #666; }
+                        .status-good { color: #2ecc71; }
+                        .status-low { color: #ef4444; }
+                        .status-medium { color: #f59e0b; }
+                    </style>
+                </head>
+                <body>
+                    <h1>${title}</h1>
+                    <div class="date">Generated: ${currentDate}</div>
+                    ${reportElement.cloneNode(true).innerHTML}
+                    <div class="footer">
+                        <p>Medical Supply Chain System - Soft System Solutions</p>
+                        <p>www.medical-supply-chain.com</p>
+                    </div>
+                    <script>window.print();<\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        function exportToCSV(reportType) {
+            let csvContent = '';
+            let filename = '';
+            
+            if (reportType === 'stock') {
+                const rows = document.querySelectorAll('#stockTable tbody tr');
+                csvContent = 'Store,Drug Code,Drug Name,Batch,Expiry,Quantity,Status\n';
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length === 7) {
+                        csvContent += `${cells[0].innerText},${cells[1].innerText},${cells[2].innerText},${cells[3].innerText},${cells[4].innerText},${cells[5].innerText},${cells[6].innerText}\n`;
+                    }
+                });
+                filename = 'stock_report.csv';
+            } else if (reportType === 'movement') {
+                const rows = document.querySelectorAll('#movementTable tbody tr');
+                csvContent = 'Date,Transaction #,Type,From,To,Drug,Quantity\n';
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length === 7) {
+                        csvContent += `${cells[0].innerText},${cells[1].innerText},${cells[2].innerText},${cells[3].innerText},${cells[4].innerText},${cells[5].innerText},${cells[6].innerText}\n`;
+                    }
+                });
+                filename = 'movement_report.csv';
+            } else if (reportType === 'expiry') {
+                const rows = document.querySelectorAll('#expiryTable tbody tr');
+                csvContent = 'Store,Drug Name,Batch,Expiry Date,Days Left,Quantity,Status\n';
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length === 7) {
+                        csvContent += `${cells[0].innerText},${cells[1].innerText},${cells[2].innerText},${cells[3].innerText},${cells[4].innerText},${cells[5].innerText},${cells[6].innerText}\n`;
+                    }
+                });
+                filename = 'expiry_report.csv';
+            } else if (reportType === 'summary') {
+                const rows = document.querySelectorAll('#summaryTableBody tr');
+                csvContent = 'Metric,Value,Details\n';
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length === 3) {
+                        csvContent += `${cells[0].innerText},${cells[1].innerText},${cells[2].innerText}\n`;
+                    }
+                });
+                filename = 'summary_report.csv';
+            }
+            
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Report exported to CSV!', 'success');
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return `${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()}`;
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.backgroundColor = type === 'error' ? '#ef4444' : '#2ecc71';
+            toast.style.display = 'block';
+            setTimeout(() => toast.style.display = 'none', 3000);
+        }
+
+        function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+
+        loadInitialData();
+    </script>
+</body>
+</html>

@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stores | Medical Supply Chain</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #0f0f1a;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background: #1a1a2e;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #2ecc71;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #2ecc71;
+            color: #0f0f1a;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .store-badge {
+            background: rgba(46, 204, 113, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .flow-container {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        .flow-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #2ecc71;
+            font-size: 16px;
+        }
+
+        .flow-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .flow-step {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background: #0f0f1a;
+            border-radius: 12px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        .flow-step.supplier { border-color: #f59e0b; background: rgba(245, 158, 11, 0.05); }
+        .flow-step.main { border-color: #3b82f6; background: rgba(59, 130, 246, 0.05); }
+        .flow-step.dispensary { border-color: #2ecc71; background: rgba(46, 204, 113, 0.05); }
+
+        .flow-icon { font-size: 30px; margin-bottom: 8px; }
+        .flow-name { font-weight: bold; font-size: 14px; }
+        .flow-desc { font-size: 10px; color: #64748b; margin-top: 5px; }
+        .flow-arrow { font-size: 24px; color: #2ecc71; }
+
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn-primary {
+            background: #2ecc71;
+            color: #0f0f1a;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #2ecc71;
+            color: #2ecc71;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            padding: 12px 15px;
+            background: #1a1a2e;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 8px;
+            color: white;
+            width: 250px;
+        }
+
+        .search-box select {
+            padding: 12px 15px;
+            background: #1a1a2e;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .stores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .store-card {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            transition: all 0.3s;
+        }
+
+        .store-card:hover {
+            border-color: #2ecc71;
+            transform: translateY(-3px);
+        }
+
+        .store-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .store-code {
+            background: rgba(46, 204, 113, 0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-family: monospace;
+        }
+
+        .store-level {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .level-supplier { background: #f59e0b; color: #0f0f1a; }
+        .level-main { background: #3b82f6; color: white; }
+        .level-dispensary { background: #2ecc71; color: #0f0f1a; }
+
+        .store-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2ecc71;
+            margin-bottom: 10px;
+        }
+
+        .store-details {
+            margin: 15px 0;
+            font-size: 13px;
+            color: #a0a0c0;
+        }
+
+        .store-details div {
+            margin: 5px 0;
+        }
+
+        .store-stock {
+            margin: 15px 0;
+            padding: 10px;
+            background: #0f0f1a;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stock-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+
+        .stock-unit {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .edit-btn, .delete-btn, .view-stock-btn, .add-stock-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .edit-btn { background: #f59e0b; color: #0f0f1a; }
+        .delete-btn { background: #ef4444; color: white; }
+        .view-stock-btn { background: #3b82f6; color: white; }
+        .add-stock-btn { background: #2ecc71; color: #0f0f1a; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            color: #2ecc71;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #a0a0c0;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: #0f0f1a;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #2ecc71;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: #a0a0c0;
+            grid-column: 1/-1;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; text-align: center; }
+            .action-bar { flex-direction: column; align-items: stretch; }
+            .search-box { flex-direction: column; }
+            .search-box input { width: 100%; }
+            .stores-grid { grid-template-columns: 1fr; }
+            .flow-steps { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Medical <span>Supply Chain</span></div>
+        <div class="user-info">
+            <span class="store-badge" id="userRole">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        <div class="nav-buttons">
+    <button class="nav-btn" onclick="window.location.href='dashboard.html'">📊 Dashboard</button>
+    <button class="nav-btn" onclick="window.location.href='stores.html'">🏪 Stores</button>
+    <button class="nav-btn" onclick="window.location.href='drugs.html'">💊 Drugs</button>
+    <button class="nav-btn" onclick="window.location.href='transfer.html'">📦 Transfer</button>
+    <button class="nav-btn" onclick="window.location.href='dispensing.html'">💊 Dispensing</button>
+    <button class="nav-btn" onclick="window.location.href='stock.html'">📊 Stock</button>
+    <button class="nav-btn" onclick="window.location.href='transaction.html'">📋 Bean Card</button>
+    <button class="nav-btn" onclick="window.location.href='reports.html'">📄 Reports</button>
+</div>
+    </nav>
+
+    <div class="container">
+        <!-- Supply Chain Flow Visual -->
+        <div class="flow-container">
+            <div class="flow-title">🏥 Medical Supply Chain Flow</div>
+            <div class="flow-steps">
+                <div class="flow-step supplier">
+                    <div class="flow-icon">🏪</div>
+                    <div class="flow-name">Regional & District Stores</div>
+                    <div class="flow-desc">Level 0 - Suppliers (Drug Source)</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step main">
+                    <div class="flow-icon">🏢</div>
+                    <div class="flow-name">Main Store</div>
+                    <div class="flow-desc">Level 1 - Central Warehouse</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step dispensary">
+                    <div class="flow-icon">💊</div>
+                    <div class="flow-name">Dispensary</div>
+                    <div class="flow-desc">Level 2 - Local Clinic</div>
+                </div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-step">
+                    <div class="flow-icon">👤</div>
+                    <div class="flow-name">Patient</div>
+                    <div class="flow-desc">End User</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <button class="btn-primary" onclick="window.location.href='stock.html'">📥 Add Stock to Store</button>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search stores..." onkeyup="loadStores()">
+                <select id="levelFilter" onchange="loadStores()">
+                    <option value="all">All Levels</option>
+                    <option value="0">🏪 Supplier (Regional/District)</option>
+                    <option value="1">🏢 Main Store</option>
+                    <option value="2">💊 Dispensary</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="stores-grid" id="storesGrid">
+            <div class="empty-state">Loading stores...</div>
+        </div>
+    </div>
+
+    <!-- View Stock Modal -->
+    <div id="stockModal" class="modal">
+        <div class="modal-content">
+            <h3>Store Stock Details</h3>
+            <div id="stockDetails"></div>
+            <div class="modal-buttons">
+                <button class="btn-secondary" onclick="closeModal('stockModal')">Close</button>
+                <button class="btn-primary" onclick="window.location.href='stock.html'">📥 Add More Stock</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API_URL = '';
+        let token = localStorage.getItem('token');
+        let stores = [];
+        let drugs = [];
+        let stockData = [];
+        
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+        
+        try {
+            const user = JSON.parse(localStorage.getItem('user'));
+            document.getElementById('userRole').innerText = user?.role || 'Admin';
+        } catch(e) {}
+
+        async function apiCall(endpoint, options = {}) {
+            const response = await fetch(API_URL + endpoint, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                    ...options.headers
+                }
+            });
+            return response.json();
+        }
+
+        async function loadStores() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const levelFilter = document.getElementById('levelFilter').value;
+            
+            try {
+                stores = await apiCall('/api/stores');
+                drugs = await apiCall('/api/drugs');
+                stockData = await apiCall('/api/stock');
+                
+                let filtered = stores;
+                
+                if (search) {
+                    filtered = filtered.filter(s => 
+                        s.store_name.toLowerCase().includes(search) || 
+                        s.store_code.toLowerCase().includes(search) ||
+                        (s.region && s.region.toLowerCase().includes(search))
+                    );
+                }
+                
+                if (levelFilter !== 'all') {
+                    filtered = filtered.filter(s => s.level == levelFilter);
+                }
+                
+                renderStores(filtered);
+            } catch (error) {
+                console.error('Error loading stores:', error);
+                document.getElementById('storesGrid').innerHTML = '<div class="empty-state">Error loading stores</div>';
+            }
+        }
+
+        function getLevelClass(level) {
+            const classes = { 0: 'level-supplier', 1: 'level-main', 2: 'level-dispensary' };
+            return classes[level] || 'level-supplier';
+        }
+
+        function getLevelName(level) {
+            const names = { 0: '🏪 Supplier (Regional/District)', 1: '🏢 Main Store', 2: '💊 Dispensary' };
+            return names[level] || 'Unknown';
+        }
+
+        function getLevelIcon(level) {
+            const icons = { 0: '🏪', 1: '🏢', 2: '💊' };
+            return icons[level] || '🏪';
+        }
+
+        function renderStores(storesList) {
+            const grid = document.getElementById('storesGrid');
+            
+            if (!storesList || storesList.length === 0) {
+                grid.innerHTML = '<div class="empty-state">🏪 No stores found. Click "+ Add New Store" to get started.</div>';
+                return;
+            }
+            
+            grid.innerHTML = storesList.map(store => {
+                // Calculate stock for this store
+                const storeStock = stockData.filter(s => s.store_id === store.id);
+                const totalItems = storeStock.reduce((sum, item) => sum + (item.quantity || 0), 0);
+                const uniqueDrugs = new Set(storeStock.map(s => s.drug_id)).size;
+                
+                return `
+                    <div class="store-card">
+                        <div class="store-header">
+                            <span class="store-code">${store.store_code}</span>
+                            <span class="store-level ${getLevelClass(store.level)}">${getLevelName(store.level)}</span>
+                        </div>
+                        <div class="store-name">${getLevelIcon(store.level)} ${escapeHtml(store.store_name)}</div>
+                        <div class="store-details">
+                            <div>📍 ${store.region || 'No region'}${store.district ? ` - ${store.district}` : ''}</div>
+                            <div>📞 ${store.phone || 'No phone'}</div>
+                            <div>📧 ${store.email || 'No email'}</div>
+                            <div>👤 ${store.contact_person || 'No contact person'}</div>
+                        </div>
+                        <div class="store-stock">
+                            <div class="stock-value">${totalItems}</div>
+                            <div class="stock-unit">Total Stock Items (${uniqueDrugs} unique drugs)</div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="view-stock-btn" onclick="viewStock(${store.id})">📊 View Stock</button>
+                            <button class="add-stock-btn" onclick="goToAddStock(${store.id})">📥 Add Stock</button>
+                            <button class="edit-btn" onclick="editStore(${store.id})">✏️ Edit</button>
+                            <button class="delete-btn" onclick="deleteStore(${store.id})">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function goToAddStock(storeId) {
+            // Store the store ID in localStorage and redirect to stock page
+            localStorage.setItem('selectedStoreId', storeId);
+            window.location.href = 'stock.html';
+        }
+
+        function viewStock(storeId) {
+            const store = stores.find(s => s.id === storeId);
+            if (!store) return;
+            
+            const storeStock = stockData.filter(s => s.store_id === storeId);
+            
+            if (!storeStock || storeStock.length === 0) {
+                document.getElementById('stockDetails').innerHTML = `
+                    <p style="text-align:center; padding:20px;">📭 No stock items in this store</p>
+                    <p style="text-align:center;"><button class="btn-primary" onclick="goToAddStock(${storeId})">📥 Add Stock Now</button></p>
+                `;
+            } else {
+                document.getElementById('stockDetails').innerHTML = `
+                    <table style="width:100%; font-size:13px;">
+                        <thead>
+                            <tr><th>Drug</th><th>Batch</th><th>Expiry</th><th>Quantity</th></tr>
+                        </thead>
+                        <tbody>
+                            ${storeStock.map(item => {
+                                const drug = drugs.find(d => d.id === item.drug_id);
+                                return `
+                                    <tr>
+                                        <td><strong>${drug?.name || 'Unknown'}</strong></span>
+                                        <td>${item.batch_number || '-'}</span>
+                                        <td>${item.expiry_date ? new Date(item.expiry_date).toLocaleDateString() : '-'}</span>
+                                        <td><strong style="color:#2ecc71;">${item.quantity}</strong> ${drug?.unit || 'units'}</span>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                    <div style="margin-top:15px; text-align:center;">
+                        <button class="btn-primary" onclick="goToAddStock(${storeId})">📥 Add More Stock</button>
+                    </div>
+                `;
+            }
+            document.getElementById('stockModal').style.display = 'flex';
+        }
+
+        async function editStore(id) {
+            const store = stores.find(s => s.id === id);
+            if (!store) return;
+            
+            // Simple edit prompt for demo
+            const newName = prompt('Edit Store Name:', store.store_name);
+            if (newName && newName !== store.store_name) {
+                try {
+                    await fetch(API_URL + `/api/stores/${id}`, {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ ...store, store_name: newName })
+                    });
+                    showToast('Store updated!', 'success');
+                    loadStores();
+                } catch (error) {
+                    showToast('Error updating store', 'error');
+                }
+            }
+        }
+
+        async function deleteStore(id) {
+            const store = stores.find(s => s.id === id);
+            if (!store) return;
+            
+            if (confirm(`Delete "${store.store_name}"? This will also delete all stock records for this store.`)) {
+                try {
+                    await fetch(API_URL + `/api/stores/${id}`, {
+                        method: 'DELETE',
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    showToast('Store deleted!', 'success');
+                    loadStores();
+                } catch (error) {
+                    showToast('Error deleting store', 'error');
+                }
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.backgroundColor = type === 'error' ? '#ef4444' : '#2ecc71';
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        // Auto-refresh stock data every 10 seconds
+        loadStores();
+        setInterval(() => {
+            loadStores();
+        }, 10000);
+    </script>
+</body>
+</html>

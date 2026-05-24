@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Transfer | Medical Supply Chain</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #0f0f1a;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background: #1a1a2e;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #2ecc71;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #2ecc71;
+            color: #0f0f1a;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .store-badge {
+            background: rgba(46, 204, 113, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .transfer-flow {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .flow-step {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            background: #0f0f1a;
+            border-radius: 12px;
+        }
+
+        .flow-step.supplier { border: 2px solid #f59e0b; }
+        .flow-step.main { border: 2px solid #3b82f6; }
+        .flow-step.dispensary { border: 2px solid #2ecc71; }
+
+        .flow-arrow {
+            font-size: 30px;
+            color: #2ecc71;
+        }
+
+        .form-section {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        .section-title {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: #2ecc71;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 13px;
+            color: #a0a0c0;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: #0f0f1a;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #2ecc71;
+            color: #0f0f1a;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #2ecc71;
+            color: #2ecc71;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .stock-info {
+            background: #0f0f1a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .available-stock {
+            font-size: 14px;
+            color: #2ecc71;
+            margin-top: 5px;
+        }
+
+        .transfer-items {
+            background: #0f0f1a;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .transfer-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .transfer-item select, .transfer-item input {
+            flex: 1;
+            padding: 8px;
+            background: #1a1a2e;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            border-radius: 6px;
+            color: white;
+        }
+
+        .remove-item {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .add-item-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #2ecc71;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            display: none;
+            z-index: 1000;
+        }
+
+        .history-table {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            background: rgba(46, 204, 113, 0.1);
+            color: #2ecc71;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; text-align: center; }
+            .transfer-flow { flex-direction: column; }
+            .flow-arrow { transform: rotate(90deg); }
+            .form-grid { grid-template-columns: 1fr; }
+            .transfer-item { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Medical <span>Supply Chain</span></div>
+        <div class="user-info">
+            <span class="store-badge" id="userRole">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        <div class="nav-buttons">
+    <button class="nav-btn" onclick="window.location.href='dashboard.html'">📊 Dashboard</button>
+    <button class="nav-btn" onclick="window.location.href='stores.html'">🏪 Stores</button>
+    <button class="nav-btn" onclick="window.location.href='drugs.html'">💊 Drugs</button>
+    <button class="nav-btn" onclick="window.location.href='transfer.html'">📦 Transfer</button>
+    <button class="nav-btn" onclick="window.location.href='dispensing.html'">💊 Dispensing</button>
+    <button class="nav-btn" onclick="window.location.href='stock.html'">📊 Stock</button>
+    <button class="nav-btn" onclick="window.location.href='transaction.html'">📋 Bean Card</button>
+    <button class="nav-btn" onclick="window.location.href='reports.html'">📄 Reports</button>
+</div>
+    </nav>
+
+    <div class="container">
+        <!-- Transfer Flow Visual -->
+        <div class="transfer-flow">
+            <div class="flow-step supplier">
+                <div>🏪 Regional/District Store</div>
+                <div style="font-size:12px;">Level 0 - Supplier</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step main">
+                <div>🏢 Main Store</div>
+                <div style="font-size:12px;">Level 1 - Central</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step dispensary">
+                <div>💊 Dispensary</div>
+                <div style="font-size:12px;">Level 2 - Clinic</div>
+            </div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-step">
+                <div>👤 Patient</div>
+                <div style="font-size:12px;">End User</div>
+            </div>
+        </div>
+
+        <!-- Transfer Form -->
+        <div class="form-section">
+            <h3 class="section-title">📦 Transfer Stock</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>From Store (Source) *</label>
+                    <select id="fromStore" onchange="updateAvailableStock()">
+                        <option value="">Select Source Store</option>
+                    </select>
+                    <div class="available-stock" id="availableStockMsg"></div>
+                </div>
+                <div class="form-group">
+                    <label>To Store (Destination) *</label>
+                    <select id="toStore">
+                        <option value="">Select Destination Store</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Transfer Date</label>
+                    <input type="date" id="transferDate" value="2026-05-24">
+                </div>
+                <div class="form-group">
+                    <label>Reference Number</label>
+                    <input type="text" id="referenceNumber" readonly style="background:#2d2d44;">
+                </div>
+            </div>
+
+            <div id="transferItems" class="transfer-items">
+                <div class="transfer-item" id="item-0">
+                    <select class="drugSelect" onchange="updateAvailableStockForDrug(this, 0)">
+                        <option value="">Select Drug</option>
+                    </select>
+                    <input type="number" class="quantity-input" placeholder="Quantity" value="1" min="1" onchange="validateQuantity(this, 0)">
+                    <input type="text" class="batch-input" placeholder="Batch Number">
+                    <input type="date" class="expiry-input" placeholder="Expiry Date">
+                    <button class="remove-item" onclick="removeTransferItem(0)">✖</button>
+                </div>
+            </div>
+            <button class="add-item-btn" onclick="addTransferItem()">+ Add Another Item</button>
+
+            <div class="form-group" style="margin-top:20px;">
+                <label>Transfer Notes</label>
+                <textarea id="transferNotes" rows="2" placeholder="Reason for transfer..."></textarea>
+            </div>
+
+            <div style="margin-top:20px;">
+                <button class="btn-primary" onclick="processTransfer()">➡️ Process Transfer</button>
+                <button class="btn-secondary" onclick="clearForm()">Clear Form</button>
+            </div>
+        </div>
+
+        <!-- Transfer History -->
+        <div class="form-section">
+            <h3 class="section-title">📋 Transfer History</h3>
+            <div class="history-table">
+                <table id="historyTable">
+                    <thead>
+                        <tr><th>Date</th><th>Transfer #</th><th>From</th><th>To</th><th>Drug</th><th>Quantity</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="historyBody">
+                        <tr><td colspan="7" style="text-align:center; padding:40px;">No transfers yet...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API_URL = '';
+        let token = localStorage.getItem('token');
+        let stores = [];
+        let drugs = [];
+        let stockData = [];
+        let transfers = [];
+        let itemCounter = 1;
+        
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+        
+        try {
+            const user = JSON.parse(localStorage.getItem('user'));
+            document.getElementById('userRole').innerText = user?.role || 'Admin';
+        } catch(e) {}
+
+        async function apiCall(endpoint, options = {}) {
+            const response = await fetch(API_URL + endpoint, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                    ...options.headers
+                }
+            });
+            return response.json();
+        }
+
+        async function loadData() {
+            try {
+                stores = await apiCall('/api/stores');
+                drugs = await apiCall('/api/drugs');
+                stockData = await apiCall('/api/stock');
+                transfers = JSON.parse(localStorage.getItem('sss_transfers') || '[]');
+                
+                // Populate from store dropdown
+                const fromSelect = document.getElementById('fromStore');
+                fromSelect.innerHTML = '<option value="">Select Source Store</option>' + 
+                    stores.map(s => `<option value="${s.id}" data-level="${s.level}">${getStoreIcon(s.level)} ${s.store_name} (${getLevelName(s.level)})</option>`).join('');
+                
+                // Populate to store dropdown
+                const toSelect = document.getElementById('toStore');
+                toSelect.innerHTML = '<option value="">Select Destination Store</option>' + 
+                    stores.map(s => `<option value="${s.id}" data-level="${s.level}">${getStoreIcon(s.level)} ${s.store_name} (${getLevelName(s.level)})</option>`).join('');
+                
+                // Populate drug selects
+                const drugOptions = '<option value="">Select Drug</option>' + 
+                    drugs.map(d => `<option value="${d.id}" data-min-stock="${d.min_stock || 10}">${d.drug_code} - ${d.name} (${d.unit || 'units'})</option>`).join('');
+                
+                document.querySelectorAll('.drugSelect').forEach(select => {
+                    select.innerHTML = drugOptions;
+                });
+                
+                document.getElementById('referenceNumber').value = `TRF-${Date.now()}`;
+                
+                loadTransferHistory();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showToast('Error loading data', 'error');
+            }
+        }
+
+        function getStoreIcon(level) {
+            const icons = { 0: '🏪', 1: '🏢', 2: '💊' };
+            return icons[level] || '🏪';
+        }
+
+        function getLevelName(level) {
+            const names = { 0: 'Supplier', 1: 'Main Store', 2: 'Dispensary' };
+            return names[level] || 'Store';
+        }
+
+        async function updateAvailableStock() {
+            const fromStoreId = document.getElementById('fromStore').value;
+            if (!fromStoreId) {
+                document.getElementById('availableStockMsg').innerHTML = '';
+                return;
+            }
+            
+            const storeStock = stockData.filter(s => s.store_id == fromStoreId);
+            const totalItems = storeStock.reduce((sum, s) => sum + (s.quantity || 0), 0);
+            const uniqueDrugs = new Set(storeStock.map(s => s.drug_id)).size;
+            
+            document.getElementById('availableStockMsg').innerHTML = `📊 Available: ${totalItems} total units (${uniqueDrugs} unique drugs)`;
+        }
+
+        function updateAvailableStockForDrug(selectElement, itemId) {
+            const fromStoreId = document.getElementById('fromStore').value;
+            const drugId = selectElement.value;
+            
+            if (fromStoreId && drugId) {
+                const stock = stockData.find(s => s.store_id == fromStoreId && s.drug_id == drugId);
+                const drug = drugs.find(d => d.id == drugId);
+                const quantityInput = document.querySelector(`#item-${itemId} .quantity-input`);
+                if (stock) {
+                    quantityInput.max = stock.quantity;
+                    showToast(`Available: ${stock.quantity} ${drug?.unit || 'units'}`, 'info');
+                } else {
+                    quantityInput.max = 0;
+                    showToast(`No stock available for this drug at source store`, 'error');
+                }
+            }
+        }
+
+        function validateQuantity(inputElement, itemId) {
+            const fromStoreId = document.getElementById('fromStore').value;
+            const drugSelect = document.querySelector(`#item-${itemId} .drugSelect`);
+            const drugId = drugSelect.value;
+            const quantity = parseInt(inputElement.value);
+            
+            if (fromStoreId && drugId) {
+                const stock = stockData.find(s => s.store_id == fromStoreId && s.drug_id == drugId);
+                if (stock && quantity > stock.quantity) {
+                    showToast(`Maximum available: ${stock.quantity} units`, 'error');
+                    inputElement.value = stock.quantity;
+                }
+            }
+        }
+
+        function addTransferItem() {
+            const container = document.getElementById('transferItems');
+            const newId = itemCounter;
+            const drugOptions = document.querySelector('.drugSelect').innerHTML;
+            
+            const newItem = document.createElement('div');
+            newItem.className = 'transfer-item';
+            newItem.id = `item-${newId}`;
+            newItem.innerHTML = `
+                <select class="drugSelect" onchange="updateAvailableStockForDrug(this, ${newId})">
+                    ${drugOptions}
+                </select>
+                <input type="number" class="quantity-input" placeholder="Quantity" value="1" min="1" onchange="validateQuantity(this, ${newId})">
+                <input type="text" class="batch-input" placeholder="Batch Number">
+                <input type="date" class="expiry-input" placeholder="Expiry Date">
+                <button class="remove-item" onclick="removeTransferItem(${newId})">✖</button>
+            `;
+            container.appendChild(newItem);
+            itemCounter++;
+        }
+
+        function removeTransferItem(id) {
+            const item = document.getElementById(`item-${id}`);
+            if (item && document.querySelectorAll('.transfer-item').length > 1) {
+                item.remove();
+            } else {
+                showToast('At least one item is required for transfer', 'error');
+            }
+        }
+
+        async function processTransfer() {
+            const fromStoreId = document.getElementById('fromStore').value;
+            const toStoreId = document.getElementById('toStore').value;
+            const transferDate = document.getElementById('transferDate').value;
+            const notes = document.getElementById('transferNotes').value;
+            
+            if (!fromStoreId || !toStoreId) {
+                showToast('Please select both source and destination stores', 'error');
+                return;
+            }
+            
+            if (fromStoreId === toStoreId) {
+                showToast('Source and destination stores cannot be the same', 'error');
+                return;
+            }
+            
+            // Collect transfer items
+            const items = [];
+            const transferItems = document.querySelectorAll('.transfer-item');
+            let isValid = true;
+            
+            for (const item of transferItems) {
+                const drugSelect = item.querySelector('.drugSelect');
+                const quantityInput = item.querySelector('.quantity-input');
+                const batchInput = item.querySelector('.batch-input');
+                const expiryInput = item.querySelector('.expiry-input');
+                
+                const drugId = drugSelect.value;
+                const quantity = parseInt(quantityInput.value);
+                const batchNumber = batchInput.value;
+                const expiryDate = expiryInput.value;
+                
+                if (!drugId) {
+                    showToast('Please select a drug for all items', 'error');
+                    isValid = false;
+                    return;
+                }
+                
+                if (!quantity || quantity <= 0) {
+                    showToast('Please enter valid quantity for all items', 'error');
+                    isValid = false;
+                    return;
+                }
+                
+                // Check stock availability
+                const stock = stockData.find(s => s.store_id == fromStoreId && s.drug_id == drugId);
+                if (!stock || stock.quantity < quantity) {
+                    const drug = drugs.find(d => d.id == drugId);
+                    showToast(`Insufficient stock for ${drug?.name}. Available: ${stock?.quantity || 0}`, 'error');
+                    isValid = false;
+                    return;
+                }
+                
+                items.push({ drugId, quantity, batchNumber, expiryDate });
+            }
+            
+            if (!isValid || items.length === 0) {
+                return;
+            }
+            
+            // Show processing
+            showToast('Processing transfer...', 'info');
+            
+            try {
+                // Update stock for each item
+                for (const item of items) {
+                    // 1. Deduct from source store
+                    const sourceStock = stockData.find(s => s.store_id == fromStoreId && s.drug_id == item.drugId);
+                    const newSourceQty = sourceStock.quantity - item.quantity;
+                    
+                    if (newSourceQty === 0) {
+                        await fetch(API_URL + `/api/stock/${sourceStock.id}`, {
+                            method: 'DELETE',
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                    } else {
+                        await fetch(API_URL + `/api/stock/${sourceStock.id}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ quantity: newSourceQty })
+                        });
+                    }
+                    
+                    // 2. Add to destination store
+                    const destStock = stockData.find(s => s.store_id == toStoreId && s.drug_id == item.drugId && s.batch_number === item.batchNumber);
+                    
+                    if (destStock) {
+                        await fetch(API_URL + `/api/stock/${destStock.id}`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({ 
+                                quantity: destStock.quantity + item.quantity,
+                                batch_number: item.batchNumber,
+                                expiry_date: item.expiryDate
+                            })
+                        });
+                    } else {
+                        await fetch(API_URL + '/api/stock', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify({
+                                store_id: parseInt(toStoreId),
+                                drug_id: parseInt(item.drugId),
+                                batch_number: item.batchNumber || `BATCH-${Date.now()}`,
+                                expiry_date: item.expiryDate || null,
+                                quantity: item.quantity
+                            })
+                        });
+                    }
+                }
+                
+                // Record transfer in history
+                const fromStore = stores.find(s => s.id == fromStoreId);
+                const toStore = stores.find(s => s.id == toStoreId);
+                
+                const transferRecord = {
+                    id: transfers.length + 1,
+                    transferNumber: `TRF-${Date.now()}`,
+                    fromStoreId: parseInt(fromStoreId),
+                    toStoreId: parseInt(toStoreId),
+                    fromStoreName: fromStore?.store_name,
+                    toStoreName: toStore?.store_name,
+                    items: items.map(item => {
+                        const drug = drugs.find(d => d.id == item.drugId);
+                        return { drugName: drug?.name, quantity: item.quantity };
+                    }),
+                    notes: notes,
+                    transferDate: transferDate,
+                    status: 'COMPLETED',
+                    createdAt: new Date().toISOString()
+                };
+                
+                transfers.push(transferRecord);
+                localStorage.setItem('sss_transfers', JSON.stringify(transfers));
+                
+                // Refresh stock data
+                stockData = await apiCall('/api/stock');
+                
+                showToast('Transfer completed successfully!', 'success');
+                clearForm();
+                loadTransferHistory();
+                updateAvailableStock();
+                
+            } catch (error) {
+                console.error('Transfer error:', error);
+                showToast('Error processing transfer: ' + error.message, 'error');
+            }
+        }
+
+        function loadTransferHistory() {
+            const tbody = document.getElementById('historyBody');
+            
+            if (transfers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:40px;">No transfers yet. Create your first transfer above.</td></tr>';
+                return;
+            }
+            
+            // Show recent transfers first
+            const recentTransfers = [...transfers].reverse().slice(0, 20);
+            
+            tbody.innerHTML = recentTransfers.map(t => {
+                const itemsList = t.items.map(item => `${item.quantity} x ${item.drugName}`).join(', ');
+                return `
+                    <tr>
+                        <td>${formatDate(t.transferDate)}</td>
+                        <td><strong>${t.transferNumber}</strong></td>
+                        <td>${t.fromStoreName || '-'}</td>
+                        <td>${t.toStoreName || '-'}</td>
+                        <td>${itemsList}</td>
+                        <td>${t.items.reduce((sum, i) => sum + i.quantity, 0)} units</td>
+                        <td><span style="background:#2ecc71; color:#0f0f1a; padding:2px 8px; border-radius:12px; font-size:11px;">${t.status}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function clearForm() {
+            document.getElementById('fromStore').value = '';
+            document.getElementById('toStore').value = '';
+            document.getElementById('transferNotes').value = '';
+            document.getElementById('referenceNumber').value = `TRF-${Date.now()}`;
+            document.getElementById('availableStockMsg').innerHTML = '';
+            
+            // Reset items to single
+            const container = document.getElementById('transferItems');
+            const drugOptions = document.querySelector('.drugSelect').innerHTML;
+            container.innerHTML = `
+                <div class="transfer-item" id="item-0">
+                    <select class="drugSelect" onchange="updateAvailableStockForDrug(this, 0)">
+                        ${drugOptions}
+                    </select>
+                    <input type="number" class="quantity-input" placeholder="Quantity" value="1" min="1" onchange="validateQuantity(this, 0)">
+                    <input type="text" class="batch-input" placeholder="Batch Number">
+                    <input type="date" class="expiry-input" placeholder="Expiry Date">
+                    <button class="remove-item" onclick="removeTransferItem(0)">✖</button>
+                </div>
+            `;
+            itemCounter = 1;
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return `${date.getDate()}/${date.getMonth()+1}/${date.getFullYear()}`;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.backgroundColor = type === 'error' ? '#ef4444' : type === 'info' ? '#3b82f6' : '#2ecc71';
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        // Initialize
+        loadData();
+    </script>
+</body>
+</html>

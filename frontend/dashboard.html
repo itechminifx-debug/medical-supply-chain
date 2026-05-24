@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Medical Supply Chain</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #0f0f1a;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background: #1a1a2e;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(46, 204, 113, 0.3);
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .logo span {
+            color: #2ecc71;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: #2ecc71;
+            color: #0f0f1a;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .store-badge {
+            background: rgba(46, 204, 113, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        /* Supply Chain Flow */
+        .flow-container {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        .flow-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2ecc71;
+            font-size: 20px;
+        }
+
+        .chain-levels {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .level-card {
+            flex: 1;
+            min-width: 180px;
+            background: #0f0f1a;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .level-card:hover {
+            border-color: #2ecc71;
+            transform: translateY(-5px);
+        }
+
+        .level-card.supplier { border-color: #f59e0b; }
+        .level-card.main { border-color: #3b82f6; }
+        .level-card.dispensary { border-color: #2ecc71; }
+
+        .level-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .level-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .level-stock {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2ecc71;
+            margin: 15px 0;
+        }
+
+        .level-desc {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .arrow {
+            font-size: 30px;
+            color: #2ecc71;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #1a1a2e;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #a0a0c0;
+            margin-top: 5px;
+        }
+
+        /* Stock Sections */
+        .stock-section {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(46, 204, 113, 0.2);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            color: #2ecc71;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .print-btn {
+            background: #3b82f6;
+            color: white;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .print-btn:hover {
+            background: #2563eb;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            background: rgba(46, 204, 113, 0.1);
+            color: #2ecc71;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .low-stock {
+            color: #ef4444;
+            font-weight: bold;
+        }
+
+        .medium-stock {
+            color: #f59e0b;
+        }
+
+        .good-stock {
+            color: #2ecc71;
+        }
+
+        /* Print Styles */
+        @media print {
+            .navbar, .nav-buttons, .logout-btn, .flow-container, .stats-grid, .print-btn, .toast {
+                display: none !important;
+            }
+            .stock-section {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 20px;
+                padding: 0;
+                background: white;
+                color: black;
+            }
+            .stock-section table {
+                border: 1px solid #ccc;
+            }
+            .stock-section th {
+                background: #f0f0f0;
+                color: black;
+            }
+            .stock-section td {
+                color: black;
+            }
+            .section-title {
+                color: #2ecc71;
+            }
+            body {
+                background: white;
+                padding: 20px;
+            }
+            .container {
+                padding: 0;
+            }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #2ecc71;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            display: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; text-align: center; }
+            .chain-levels { flex-direction: column; }
+            .arrow { transform: rotate(90deg); }
+            .stats-grid { grid-template-columns: 1fr; }
+            .section-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">Medical <span>Supply Chain</span></div>
+        <div class="user-info">
+            <span class="store-badge" id="userRole">Loading...</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+        <div class="nav-buttons">
+    <button class="nav-btn" onclick="window.location.href='dashboard.html'">📊 Dashboard</button>
+    <button class="nav-btn" onclick="window.location.href='stores.html'">🏪 Stores</button>
+    <button class="nav-btn" onclick="window.location.href='drugs.html'">💊 Drugs</button>
+    <button class="nav-btn" onclick="window.location.href='transfer.html'">📦 Transfer</button>
+    <button class="nav-btn" onclick="window.location.href='dispensing.html'">💊 Dispensing</button>
+    <button class="nav-btn" onclick="window.location.href='stock.html'">📊 Stock</button>
+    <button class="nav-btn" onclick="window.location.href='transaction.html'">📋 Bean Card</button>
+    <button class="nav-btn" onclick="window.location.href='reports.html'">📄 Reports</button>
+</div>
+    </nav>
+
+    <div class="container">
+        <!-- Supply Chain Flow Visual -->
+        <div class="flow-container">
+            <h3 class="flow-title">🏥 Medical Supply Chain Flow</h3>
+            <div class="chain-levels">
+                <div class="level-card supplier" onclick="viewStoreByLevel(0)">
+                    <div class="level-icon">🏪</div>
+                    <div class="level-name">Regional & District Stores</div>
+                    <div class="level-stock" id="supplierStock">-</div>
+                    <div class="level-desc">Level 0 - Drug Sources (Suppliers)</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="level-card main" onclick="viewStoreByLevel(1)">
+                    <div class="level-icon">🏢</div>
+                    <div class="level-name">Main Store</div>
+                    <div class="level-stock" id="mainStock">-</div>
+                    <div class="level-desc">Level 1 - Central Warehouse</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="level-card dispensary" onclick="viewStoreByLevel(2)">
+                    <div class="level-icon">💊</div>
+                    <div class="level-name">Dispensary</div>
+                    <div class="level-stock" id="dispensaryStock">-</div>
+                    <div class="level-desc">Level 2 - Local Clinics</div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="level-card">
+                    <div class="level-icon">👤</div>
+                    <div class="level-name">Patient</div>
+                    <div class="level-desc">End User</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Supplier Stock Section (Level 0) -->
+        <div class="stock-section" id="supplierSection">
+            <div class="section-header">
+                <h3 class="section-title">🏪 Supplier Stock (Regional & District Stores)</h3>
+                <button class="print-btn" onclick="printSection('supplierSection', 'Supplier Stock Report')">🖨️ Print Supplier Stock</button>
+            </div>
+            <div class="table-container">
+                <table id="supplierTable">
+                    <thead>
+                        <tr><th>Store Name</th><th>Drug Name</th><th>Batch</th><th>Expiry</th><th>Quantity</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="supplierTableBody">
+                        <tr><td colspan="6" style="text-align:center; padding:40px;">Loading supplier stock...<\/td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Main Store Stock Section (Level 1) -->
+        <div class="stock-section" id="mainStoreSection">
+            <div class="section-header">
+                <h3 class="section-title">🏢 Main Store Stock</h3>
+                <button class="print-btn" onclick="printSection('mainStoreSection', 'Main Store Stock Report')">🖨️ Print Main Store Stock</button>
+            </div>
+            <div class="table-container">
+                <table id="mainStoreTable">
+                    <thead>
+                        <tr><th>Drug Name</th><th>Batch</th><th>Expiry</th><th>Quantity</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="mainStoreTableBody">
+                        <tr><td colspan="5" style="text-align:center; padding:40px;">Loading main store stock...<\/td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Dispensary Stock Section (Level 2) -->
+        <div class="stock-section" id="dispensarySection">
+            <div class="section-header">
+                <h3 class="section-title">💊 Dispensary Stock</h3>
+                <button class="print-btn" onclick="printSection('dispensarySection', 'Dispensary Stock Report')">🖨️ Print Dispensary Stock</button>
+            </div>
+            <div class="table-container">
+                <table id="dispensaryTable">
+                    <thead>
+                        <tr><th>Store Name</th><th>Drug Name</th><th>Batch</th><th>Expiry</th><th>Quantity</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="dispensaryTableBody">
+                        <tr><td colspan="6" style="text-align:center; padding:40px;">Loading dispensary stock...<\/td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        const API_URL = '';
+        let token = localStorage.getItem('token');
+        let stores = [];
+        let drugs = [];
+        let stockData = [];
+        
+        if (!token) {
+            window.location.href = 'index.html';
+        }
+        
+        try {
+            const user = JSON.parse(localStorage.getItem('user'));
+            document.getElementById('userRole').innerText = user?.role || 'Admin';
+        } catch(e) {}
+
+        async function apiCall(endpoint, options = {}) {
+            const response = await fetch(API_URL + endpoint, {
+                ...options,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
+                    ...options.headers
+                }
+            });
+            return response.json();
+        }
+
+        async function loadDashboard() {
+            try {
+                stores = await apiCall('/api/stores');
+                drugs = await apiCall('/api/drugs');
+                stockData = await apiCall('/api/stock');
+                
+                updateChainStocks();
+                updateStats();
+                loadSupplierStock();
+                loadMainStoreStock();
+                loadDispensaryStock();
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showToast('Error loading data', 'error');
+            }
+        }
+
+        function updateChainStocks() {
+            // Supplier stock (Level 0 stores)
+            const supplierStockData = stockData.filter(s => {
+                const store = stores.find(st => st.id === s.store_id);
+                return store && store.level === 0;
+            });
+            const totalSupplierStock = supplierStockData.reduce((sum, s) => sum + (s.quantity || 0), 0);
+            document.getElementById('supplierStock').innerHTML = totalSupplierStock;
+            
+            // Main store stock (Level 1)
+            const mainStockData = stockData.filter(s => {
+                const store = stores.find(st => st.id === s.store_id);
+                return store && store.level === 1;
+            });
+            const totalMainStock = mainStockData.reduce((sum, s) => sum + (s.quantity || 0), 0);
+            document.getElementById('mainStock').innerHTML = totalMainStock;
+            
+            // Dispensary stock (Level 2)
+            const dispensaryStockData = stockData.filter(s => {
+                const store = stores.find(st => st.id === s.store_id);
+                return store && store.level === 2;
+            });
+            const totalDispensaryStock = dispensaryStockData.reduce((sum, s) => sum + (s.quantity || 0), 0);
+            document.getElementById('dispensaryStock').innerHTML = totalDispensaryStock;
+        }
+
+        function updateStats() {
+            const totalStores = stores.length;
+            const totalDrugs = drugs.length;
+            const totalStock = stockData.reduce((sum, s) => sum + (s.quantity || 0), 0);
+            const lowStockCount = stockData.filter(s => {
+                const drug = drugs.find(d => d.id === s.drug_id);
+                return s.quantity < (drug?.min_stock || 10);
+            }).length;
+            
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card"><div class="stat-number">${totalStores}</div><div class="stat-label">Total Stores</div></div>
+                <div class="stat-card"><div class="stat-number">${totalDrugs}</div><div class="stat-label">Total Drugs</div></div>
+                <div class="stat-card"><div class="stat-number">${totalStock}</div><div class="stat-label">Total Stock Units</div></div>
+                <div class="stat-card"><div class="stat-number">${lowStockCount}</div><div class="stat-label">Low Stock Alerts</div></div>
+            `;
+        }
+
+        function loadSupplierStock() {
+            const supplierStores = stores.filter(s => s.level === 0);
+            const supplierStockItems = stockData.filter(s => {
+                const store = stores.find(st => st.id === s.store_id);
+                return store && store.level === 0;
+            });
+            
+            const tbody = document.getElementById('supplierTableBody');
+            
+            if (supplierStockItems.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px;">No stock in supplier stores yet. Add stock first.络</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = supplierStockItems.map(item => {
+                const store = stores.find(s => s.id === item.store_id);
+                const drug = drugs.find(d => d.id === item.drug_id);
+                const quantity = item.quantity || 0;
+                const minStock = drug?.min_stock || 10;
+                let statusClass = 'good-stock';
+                let statusText = 'Good';
+                if (quantity < minStock) {
+                    statusClass = 'low-stock';
+                    statusText = '⚠️ Low Stock';
+                } else if (quantity < minStock * 2) {
+                    statusClass = 'medium-stock';
+                    statusText = '⚠️ Medium';
+                }
+                
+                return `
+                    <tr>
+                        <td><strong>${store?.store_name || 'Unknown'}</strong></td>
+                        <td>${drug?.name || 'Unknown'} (${drug?.drug_code || 'N/A'})</td>
+                        <td>${item.batch_number || '-'}</td>
+                        <td>${item.expiry_date ? new Date(item.expiry_date).toLocaleDateString() : '-'}</td>
+                        <td><strong class="${statusClass}">${quantity}</strong> ${drug?.unit || 'units'}</td>
+                        <td><span class="${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function loadMainStoreStock() {
+            const mainStores = stores.filter(s => s.level === 1);
+            const mainStockItems = stockData.filter(s => {
+                const store = stores.find(st => st.id === s.store_id);
+                return store && store.level === 1;
+            });
+            
+            const tbody = document.getElementById('mainStoreTableBody');
+            
+            if (mainStockItems.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:40px;">No stock in Main Store yet. Transfer stock from suppliers.络</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = mainStockItems.map(item => {
+                const store = stores.find(s => s.id === item.store_id);
+                const drug = drugs.find(d => d.id === item.drug_id);
+                const quantity = item.quantity || 0;
+                const minStock = drug?.min_stock || 10;
+                let statusClass = 'good-stock';
+                let statusText = 'Good';
+                if (quantity < minStock) {
+                    statusClass = 'low-stock';
+                    statusText = '⚠️ Low Stock';
+                } else if (quantity < minStock * 2) {
+                    statusClass = 'medium-stock';
+                    statusText = '⚠️ Medium';
+                }
+                
+                return `
+                    <tr>
+                        <td>${drug?.name || 'Unknown'} (${drug?.drug_code || 'N/A'})</td>
+                        <td>${item.batch_number || '-'}</td>
+                        <td>${item.expiry_date ? new Date(item.expiry_date).toLocaleDateString() : '-'}</td>
+                        <td><strong class="${statusClass}">${quantity}</strong> ${drug?.unit || 'units'}</td>
+                        <td><span class="${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function loadDispensaryStock() {
+            const dispensaryStores = stores.filter(s => s.level === 2);
+            const dispensaryStockItems = stockData.filter(s => {
+                const store = stores.find(st => st.id === s.store_id);
+                return store && store.level === 2;
+            });
+            
+            const tbody = document.getElementById('dispensaryTableBody');
+            
+            if (dispensaryStockItems.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:40px;">No stock in dispensaries yet. Transfer stock from Main Store.络</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = dispensaryStockItems.map(item => {
+                const store = stores.find(s => s.id === item.store_id);
+                const drug = drugs.find(d => d.id === item.drug_id);
+                const quantity = item.quantity || 0;
+                const minStock = drug?.min_stock || 10;
+                let statusClass = 'good-stock';
+                let statusText = 'Good';
+                if (quantity < minStock) {
+                    statusClass = 'low-stock';
+                    statusText = '⚠️ Low Stock';
+                } else if (quantity < minStock * 2) {
+                    statusClass = 'medium-stock';
+                    statusText = '⚠️ Medium';
+                }
+                
+                return `
+                    <tr>
+                        <td><strong>${store?.store_name || 'Unknown'}</strong></td>
+                        <td>${drug?.name || 'Unknown'} (${drug?.drug_code || 'N/A'})</td>
+                        <td>${item.batch_number || '-'}</td>
+                        <td>${item.expiry_date ? new Date(item.expiry_date).toLocaleDateString() : '-'}</td>
+                        <td><strong class="${statusClass}">${quantity}</strong> ${drug?.unit || 'units'}</td>
+                        <td><span class="${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function printSection(sectionId, title) {
+            const section = document.getElementById(sectionId);
+            const originalTitle = document.title;
+            
+            // Clone the section to print
+            const printContent = section.cloneNode(true);
+            
+            // Remove the print button from the cloned content
+            const printBtn = printContent.querySelector('.print-btn');
+            if (printBtn) {
+                printBtn.remove();
+            }
+            
+            const printWindow = window.open('', '_blank');
+            const currentDate = new Date().toLocaleString();
+            
+            printWindow.document.write(`
+                <html>
+                <head>
+                    <title>${title}</title>
+                    <style>
+                        body {
+                            font-family: 'Courier New', monospace;
+                            padding: 20px;
+                            margin: 0;
+                        }
+                        h1 {
+                            color: #2ecc71;
+                            text-align: center;
+                            margin-bottom: 5px;
+                        }
+                        .report-date {
+                            text-align: center;
+                            color: #666;
+                            font-size: 12px;
+                            margin-bottom: 20px;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 10px;
+                        }
+                        th {
+                            background: #f0f0f0;
+                            color: #333;
+                            padding: 10px;
+                            text-align: left;
+                            border: 1px solid #ccc;
+                        }
+                        td {
+                            padding: 8px;
+                            border: 1px solid #ccc;
+                        }
+                        .low-stock { color: #ef4444; font-weight: bold; }
+                        .medium-stock { color: #f59e0b; }
+                        .good-stock { color: #2ecc71; }
+                        .footer {
+                            margin-top: 30px;
+                            text-align: center;
+                            font-size: 10px;
+                            color: #666;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h1>${title}</h1>
+                    <div class="report-date">Generated: ${currentDate}</div>
+                    ${printContent.innerHTML}
+                    <div class="footer">
+                        <p>Medical Supply Chain System - Soft System Solutions</p>
+                        <p>www.medical-supply-chain.com</p>
+                    </div>
+                    <script>
+                        window.print();
+                    <\/script>
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+        }
+
+        function viewStoreByLevel(level) {
+            window.location.href = `stores.html?level=${level}`;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.backgroundColor = type === 'error' ? '#ef4444' : '#2ecc71';
+            toast.style.display = 'block';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'index.html';
+        }
+
+        // Auto-refresh every 10 seconds
+        loadDashboard();
+        setInterval(loadDashboard, 10000);
+    </script>
+</body>
+</html>
